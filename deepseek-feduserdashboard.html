@@ -1,0 +1,1840 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Logistika Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css" />
+    <style>
+        :root {
+            --primary-red: #D32F2F;
+            --dark-red: #B71C1C;
+            --light-red: #EF5350;
+            --pale-red: #FFEBEE;
+            --white: #FFFFFF;
+            --light-gray: #F5F5F5;
+            --gray: #9E9E9E;
+            --dark-gray: #424242;
+            --black: #212121;
+            --border-radius: 12px;
+            --transition: all 0.3s ease;
+            --shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            --shadow-hover: 0 8px 30px rgba(0, 0, 0, 0.12);
+        }
+
+        [data-theme="dark"] {
+            --white: #1E1E1E;
+            --light-gray: #2D2D2D;
+            --gray: #858585;
+            --dark-gray: #B4B4B4;
+            --black: #F5F5F5;
+            --pale-red: #4A2A2A;
+            --shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            --shadow-hover: 0 8px 30px rgba(0, 0, 0, 0.4);
+            /* Tungi rejimda sidebar va navbar uchun bir xil ranglar */
+            --sidebar-bg: #1E1E1E; /* Navbar bilan bir xil qora rang */
+            --sidebar-hover: #2D2D2D; /* Navbar hover effekti bilan bir xil */
+            --sidebar-active: #2D2D2D; /* Navbar aktiv element bilan bir xil */
+            --sidebar-text: #F5F5F5; /* Navbar matn rangi bilan bir xil */
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        body {
+            background-color: var(--light-gray);
+            color: var(--black);
+            line-height: 1.6;
+            max-width: 100vw;
+            overflow-x: hidden;
+            transition: background-color 0.3s ease;
+        }
+
+        /* Layout */
+        .dashboard-container {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            width: 100vw;
+        }
+
+        /* Sidebar - Hidden on mobile */
+        .sidebar {
+            display: none;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+        }
+
+        /* Top Header - Fixed */
+        .top-header {
+            background-color: var(--white);
+            padding: 0 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: var(--shadow);
+            height: 60px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            width: 100%;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+        }
+
+        .menu-toggle {
+            display: block;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: var(--black);
+            cursor: pointer;
+            margin-right: 15px;
+        }
+
+        .logo-mobile {
+            display: flex;
+            align-items: center;
+        }
+
+        .logo-mobile i {
+            color: var(--primary-red);
+            font-size: 24px;
+            margin-right: 10px;
+        }
+
+        .logo-mobile span {
+            font-weight: 700;
+            font-size: 1.2rem;
+        }
+
+        .search-bar {
+            display: none;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            position: relative;
+        }
+
+        .theme-toggle {
+            background: none;
+            border: none;
+            color: var(--black);
+            font-size: 1.2rem;
+            cursor: pointer;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: var(--transition);
+        }
+
+        .theme-toggle:hover {
+            background-color: var(--light-gray);
+        }
+
+        .notification-icon {
+            position: relative;
+            cursor: pointer;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: var(--transition);
+        }
+
+        .notification-icon:hover {
+            background-color: var(--pale-red);
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: -2px;
+            right: -2px;
+            background-color: var(--primary-red);
+            color: var(--white);
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            font-size: 0.7rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border: 2px solid var(--white);
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 50px;
+            transition: var(--transition);
+            position: relative;
+        }
+
+        .user-profile:hover {
+            background-color: var(--light-gray);
+        }
+
+        .user-profile img {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--light-gray);
+        }
+
+        .user-info {
+            display: none;
+        }
+
+        /* User Account Dropdown Menu */
+        .account-menu {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background-color: var(--white);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-hover);
+            width: 220px;
+            z-index: 1000;
+            margin-top: 10px;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-10px);
+            transition: var(--transition);
+        }
+
+        .account-menu.active {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .account-header {
+            padding: 15px;
+            border-bottom: 1px solid var(--light-gray);
+            display: flex;
+            align-items: center;
+        }
+
+        .account-header img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            margin-right: 10px;
+            object-fit: cover;
+        }
+
+        .account-user-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .account-user-name {
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: var(--black);
+        }
+
+        .account-user-role {
+            font-size: 0.8rem;
+            color: var(--gray);
+        }
+
+        .account-menu-items {
+            padding: 10px 0;
+        }
+
+        .account-menu-item {
+            display: flex;
+            align-items: center;
+            padding: 10px 15px;
+            transition: var(--transition);
+            color: var(--black);
+            text-decoration: none;
+        }
+
+        .account-menu-item:hover {
+            background-color: var(--light-gray);
+        }
+
+        .account-menu-item i {
+            margin-right: 10px;
+            width: 20px;
+            text-align: center;
+            color: var(--gray);
+        }
+
+        .account-menu-divider {
+            height: 1px;
+            background-color: var(--light-gray);
+            margin: 5px 0;
+        }
+
+        /* Notifications Panel */
+        .notifications-panel {
+            position: fixed;
+            top: 60px;
+            right: -320px;
+            width: 320px;
+            height: calc(100% - 60px);
+            background-color: var(--white);
+            box-shadow: -2px 0 10px rgba(0, 0, 0, 0.1);
+            z-index: 999;
+            transition: right 0.3s ease;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .notifications-panel.active {
+            right: 0;
+        }
+
+        .notifications-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            border-bottom: 1px solid var(--light-gray);
+            background-color: var(--white);
+        }
+
+        .notifications-header h3 {
+            color: var(--black);
+            font-size: 1.1rem;
+            margin: 0;
+        }
+
+        .notifications-tabs {
+            display: flex;
+            border-bottom: 1px solid var(--light-gray);
+            background-color: var(--white);
+        }
+
+        .notification-tab {
+            flex: 1;
+            padding: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+            color: var(--gray);
+            border-bottom: 2px solid transparent;
+        }
+
+        .notification-tab.active {
+            color: var(--primary-red);
+            border-bottom: 2px solid var(--primary-red);
+        }
+
+        .notifications-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px;
+        }
+
+        .notification-item {
+            padding: 12px;
+            border-radius: var(--border-radius);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: flex-start;
+            transition: var(--transition);
+            cursor: pointer;
+            position: relative;
+        }
+
+        .notification-item.unread {
+            background-color: var(--light-gray);
+        }
+
+        .notification-item.read {
+            background-color: var(--white);
+            opacity: 0.8;
+        }
+
+        .notification-item.system {
+            border-left: 4px solid #2196F3;
+        }
+
+        .notification-item.warning {
+            border-left: 4px solid #FF9800;
+        }
+
+        .notification-item.important {
+            border-left: 4px solid #F44336;
+        }
+
+        .notification-item.success {
+            border-left: 4px solid #4CAF50;
+        }
+
+        .notification-icon {
+            margin-right: 12px;
+            font-size: 1.1rem;
+            width: 24px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+        .notification-item.system .notification-icon {
+            color: #2196F3;
+        }
+
+        .notification-item.warning .notification-icon {
+            color: #FF9800;
+        }
+
+        .notification-item.important .notification-icon {
+            color: #F44336;
+        }
+
+        .notification-item.success .notification-icon {
+            color: #4CAF50;
+        }
+
+        .notification-content {
+            flex: 1;
+        }
+
+        .notification-title {
+            font-weight: 500;
+            margin-bottom: 4px;
+            color: var(--black);
+            font-size: 0.9rem;
+        }
+
+        .notification-text {
+            color: var(--gray);
+            font-size: 0.85rem;
+            margin-bottom: 5px;
+            line-height: 1.4;
+        }
+
+        .notification-time {
+            font-size: 0.75rem;
+            color: var(--gray);
+        }
+
+        .notification-unread-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: var(--primary-red);
+            position: absolute;
+            top: 15px;
+            right: 15px;
+        }
+
+        .notifications-footer {
+            padding: 15px;
+            border-top: 1px solid var(--light-gray);
+            text-align: center;
+        }
+
+        .mark-all-read {
+            color: var(--primary-red);
+            background: none;
+            border: none;
+            font-size: 0.9rem;
+            cursor: pointer;
+            padding: 5px 10px;
+            border-radius: 4px;
+            transition: var(--transition);
+        }
+
+        .mark-all-read:hover {
+            background-color: var(--pale-red);
+        }
+
+        /* Content Area */
+        .content {
+            padding: 20px 15px;
+            flex: 1;
+            width: 100%;
+        }
+
+        .dashboard-title {
+            margin-bottom: 10px;
+            font-weight: 700;
+            font-size: 1.5rem;
+            color: var(--black);
+        }
+
+        .dashboard-subtitle {
+            color: var(--gray);
+            margin-bottom: 20px;
+            font-size: 1rem;
+        }
+
+        /* Stats Cards */
+        .stats-cards {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 16px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background-color: var(--white);
+            border-radius: var(--border-radius);
+            padding: 20px;
+            box-shadow: var(--shadow);
+            display: flex;
+            align-items: center;
+            transition: var(--transition);
+            width: 100%;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-right: 15px;
+            font-size: 1.3rem;
+            color: var(--white);
+        }
+
+        .stat-icon.red {
+            background: linear-gradient(45deg, var(--primary-red), var(--light-red));
+        }
+
+        .stat-icon.dark {
+            background: linear-gradient(45deg, var(--dark-gray), #616161);
+        }
+
+        .stat-icon.blue {
+            background: linear-gradient(45deg, #1976D2, #42A5F5);
+        }
+
+        .stat-info h3 {
+            font-size: 1.6rem;
+            margin-bottom: 5px;
+            font-weight: 700;
+        }
+
+        .stat-info p {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        .stat-change {
+            margin-top: 5px;
+            font-size: 0.8rem;
+            display: flex;
+            align-items: center;
+        }
+
+        .stat-change.positive {
+            color: #4CAF50;
+        }
+
+        .stat-change.negative {
+            color: #F44336;
+        }
+
+        /* Charts and Tables */
+        .charts-tables {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        .chart-container, .table-container {
+            background-color: var(--white);
+            border-radius: var(--border-radius);
+            padding: 20px;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            width: 100%;
+        }
+
+        .chart-container:hover, .table-container:hover {
+            box-shadow: var(--shadow-hover);
+        }
+
+        .section-title {
+            margin-bottom: 15px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--light-gray);
+            font-weight: 600;
+            font-size: 1.1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .view-all {
+            font-size: 0.8rem;
+            color: var(--primary-red);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        /* Recent Deliveries Table */
+        .deliveries-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .deliveries-table th, .deliveries-table td {
+            padding: 12px 8px;
+            text-align: left;
+            border-bottom: 1px solid var(--light-gray);
+            font-size: 0.9rem;
+        }
+
+        .deliveries-table th {
+            color: var(--gray);
+            font-weight: 500;
+            font-size: 0.85rem;
+        }
+
+        .deliveries-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .deliveries-table tr {
+            transition: var(--transition);
+        }
+
+        .deliveries-table tr:hover {
+            background-color: var(--pale-red);
+        }
+
+        .status {
+            padding: 5px 10px;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            display: inline-block;
+            font-weight: 500;
+        }
+
+        .status.delivered {
+            background-color: rgba(76, 175, 80, 0.15);
+            color: #4CAF50;
+        }
+
+        .status.pending {
+            background-color: rgba(255, 152, 0, 0.15);
+            color: #FF9800;
+        }
+
+        .status.in-transit {
+            background-color: rgba(33, 150, 243, 0.15);
+            color: #2196F3;
+        }
+
+        /* Map Container */
+        .map-container {
+            margin-top: 20px;
+            background-color: var(--white);
+            border-radius: var(--border-radius);
+            padding: 20px;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            width: 100%;
+        }
+
+        .map-container:hover {
+            box-shadow: var(--shadow-hover);
+        }
+
+        .map-placeholder {
+            height: 200px;
+            background: linear-gradient(45deg, #e0e0e0, #f5f5f5);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--gray);
+            font-weight: 500;
+        }
+
+        #map {
+            height: 300px;
+            border-radius: 10px;
+            z-index: 1;
+        }
+
+        /* Filter Section */
+        .filter-section {
+            background-color: var(--white);
+            border-radius: var(--border-radius);
+            padding: 15px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            min-width: 120px;
+        }
+
+        .filter-label {
+            font-size: 0.8rem;
+            color: var(--gray);
+            margin-bottom: 5px;
+        }
+
+        .filter-select {
+            padding: 8px 12px;
+            border-radius: 8px;
+            border: 1px solid var(--light-gray);
+            background-color: var(--white);
+            color: var(--black);
+            font-size: 0.9rem;
+        }
+
+        /* Bottom Navigation - Mobile */
+        .bottom-nav {
+            display: flex;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background-color: var(--white);
+            box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+            padding: 8px 0;
+        }
+
+        .nav-items {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            width: 100%;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-decoration: none;
+            color: var(--gray);
+            font-size: 0.7rem;
+            padding: 5px;
+            border-radius: 8px;
+            transition: var(--transition);
+            flex: 1;
+            max-width: 20%;
+        }
+
+        .nav-item.active {
+            color: var(--primary-red);
+        }
+
+        .nav-item i {
+            font-size: 1.1rem;
+            margin-bottom: 4px;
+        }
+
+        /* Mobile Menu Modal */
+        .mobile-menu-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 2000;
+            display: none;
+            justify-content: flex-start;
+            align-items: flex-start;
+        }
+
+        .mobile-menu-content {
+            width: 80%;
+            max-width: 300px;
+            height: 100%;
+            background: linear-gradient(180deg, var(--primary-red) 0%, var(--dark-red) 100%);
+            color: var(--white);
+            padding: 20px;
+            overflow-y: auto;
+            transform: translateX(-100%);
+            transition: transform 0.3s ease;
+        }
+
+        .mobile-menu-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .mobile-menu-header h2 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--white);
+        }
+
+        .close-menu {
+            background: none;
+            border: none;
+            color: var(--white);
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        .mobile-menu-item {
+            padding: 15px 0;
+            display: flex;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--white);
+        }
+
+        .mobile-menu-item i {
+            margin-right: 15px;
+            font-size: 1.2rem;
+            width: 24px;
+            text-align: center;
+            color: var(--white);
+        }
+
+        /* Sidebar styles for dark theme */
+        [data-theme="dark"] .sidebar {
+            background: var(--sidebar-bg);
+            color: var(--sidebar-text);
+        }
+        
+        [data-theme="dark"] .sidebar-header {
+            border-bottom: 1px solid #333;
+        }
+        
+        [data-theme="dark"] .menu-item {
+            color: var(--sidebar-text);
+        }
+        
+        [data-theme="dark"] .menu-item:hover {
+            background-color: var(--sidebar-hover);
+        }
+        
+        [data-theme="dark"] .menu-item.active {
+            background-color: var(--sidebar-active);
+            color: var(--primary-red);
+        }
+        
+        [data-theme="dark"] .menu-item.active::before {
+            background-color: var(--primary-red);
+        }
+        
+        [data-theme="dark"] .menu-item i {
+            color: var(--sidebar-text);
+        }
+        
+        [data-theme="dark"] .menu-item.active i {
+            color: var(--primary-red);
+        }
+        
+        [data-theme="dark"] .menu-label {
+            color: rgba(245, 245, 245, 0.6);
+        }
+
+        /* Responsive Styles for larger screens */
+        @media (min-width: 768px) {
+            body {
+                padding-bottom: 0;
+            }
+            
+            .dashboard-container {
+                flex-direction: row;
+            }
+            
+            .sidebar {
+                display: block;
+                width: 250px;
+                background: linear-gradient(180deg, var(--primary-red) 0%, var(--dark-red) 100%);
+                color: var(--white);
+                position: fixed;
+                left: 0;
+                top: 0;
+                height: 100vh;
+                z-index: 1000;
+                overflow-y: auto;
+                box-shadow: var(--shadow);
+                transition: var(--transition);
+            }
+            
+            /* Tungi rejimda sidebar */
+            [data-theme="dark"] .sidebar {
+                background: var(--sidebar-bg);
+            }
+            
+            .sidebar-header {
+                padding: 25px;
+                text-align: center;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            /* Tungi rejimda sidebar header */
+            [data-theme="dark"] .sidebar-header {
+                border-bottom: 1px solid #333;
+            }
+            
+            .logo {
+                width: 60px;
+                height: 60px;
+                background-color: var(--white);
+                border-radius: 50%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                margin-bottom: 15px;
+            }
+            
+            .logo i {
+                color: var(--primary-red);
+                font-size: 24px;
+            }
+            
+            /* Tungi rejimda logo */
+            [data-theme="dark"] .logo {
+                background-color: var(--sidebar-text);
+            }
+            
+            [data-theme="dark"] .logo i {
+                color: var(--primary-red);
+            }
+            
+            .sidebar-header h2 {
+                font-size: 1.5rem;
+                font-weight: 600;
+                color: var(--white);
+            }
+            
+            /* Tungi rejimda sarlavha */
+            [data-theme="dark"] .sidebar-header h2 {
+                color: var(--sidebar-text);
+            }
+            
+            .sidebar-menu {
+                padding: 25px 0;
+            }
+            
+            .menu-item {
+                padding: 16px 25px;
+                display: flex;
+                align-items: center;
+                cursor: pointer;
+                transition: var(--transition);
+                position: relative;
+                margin: 6px 15px;
+                border-radius: var(--border-radius);
+                color: var(--white);
+            }
+            
+            .menu-item:hover {
+                background-color: rgba(255, 255, 255, 0.1);
+            }
+            
+            /* Tungi rejimda menu item hover */
+            [data-theme="dark"] .menu-item:hover {
+                background-color: var(--sidebar-hover);
+            }
+            
+            .menu-item.active {
+                background-color: var(--white);
+                color: var(--primary-red);
+                box-shadow: var(--shadow);
+            }
+            
+            /* Tungi rejimda aktiv menu item */
+            [data-theme="dark"] .menu-item.active {
+                background-color: var(--sidebar-active);
+                color: var(--primary-red);
+                box-shadow: var(--shadow);
+            }
+            
+            .menu-item.active::before {
+                content: '';
+                position: absolute;
+                left: 0;
+                top: 0;
+                height: 100%;
+                width: 4px;
+                background-color: var(--white);
+                border-radius: 0 var(--border-radius) var(--border-radius) 0;
+            }
+            
+            /* Tungi rejimda aktiv menu item chizig'i */
+            [data-theme="dark"] .menu-item.active::before {
+                background-color: var(--primary-red);
+            }
+            
+            .menu-item i {
+                margin-right: 15px;
+                font-size: 1.2rem;
+                width: 24px;
+                text-align: center;
+                color: var(--white);
+            }
+            
+            /* Tungi rejimda menu iconlari */
+            [data-theme="dark"] .menu-item i {
+                color: var(--sidebar-text);
+            }
+            
+            /* Tungi rejimda aktiv menu iconlari */
+            [data-theme="dark"] .menu-item.active i {
+                color: var(--primary-red);
+            }
+            
+            .menu-label {
+                font-size: 0.85rem;
+                text-transform: uppercase;
+                letter-spacing: 1px;
+                color: rgba(255, 255, 255, 0.6);
+                padding: 20px 25px 10px;
+            }
+            
+            /* Tungi rejimda menu label */
+            [data-theme="dark"] .menu-label {
+                color: rgba(224, 224, 224, 0.6);
+            }
+            
+            .main-content {
+                margin-left: 250px;
+                width: calc(100% - 250px);
+            }
+            
+            .top-header {
+                padding: 0 30px;
+                height: 70px;
+            }
+            
+            .menu-toggle {
+                display: none;
+            }
+            
+            .logo-mobile {
+                display: none;
+            }
+            
+            .search-bar {
+                display: flex;
+                align-items: center;
+                background-color: var(--light-gray);
+                border-radius: 50px;
+                padding: 10px 20px;
+                width: 300px;
+                transition: var(--transition);
+            }
+            
+            .search-bar:focus-within {
+                box-shadow: 0 0 0 2px var(--primary-red);
+            }
+            
+            .search-bar input {
+                border: none;
+                background: transparent;
+                outline: none;
+                margin-left: 10px;
+                width: 100%;
+                font-size: 0.95rem;
+            }
+            
+            .user-info {
+                display: flex;
+                flex-direction: column;
+                margin-right: 10px;
+            }
+            
+            .user-name {
+                font-weight: 600;
+                font-size: 0.95rem;
+            }
+            
+            .user-role {
+                font-size: 0.8rem;
+                color: var(--gray);
+            }
+            
+            .content {
+                padding: 30px;
+            }
+            
+            .stats-cards {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 24px;
+            }
+            
+            .stat-card {
+                padding: 24px;
+                flex-direction: row;
+            }
+            
+            .stat-icon {
+                width: 60px;
+                height: 60px;
+                margin-right: 20px;
+            }
+            
+            .charts-tables {
+                grid-template-columns: 2fr 1fr;
+            }
+            
+            .bottom-nav {
+                display: none;
+            }
+            
+            .mobile-menu-modal {
+                display: none !important;
+            }
+
+            .filter-section {
+                flex-wrap: nowrap;
+            }
+
+            .notifications-panel {
+                top: 70px;
+                height: calc(100% - 70px);
+            }
+        }
+
+        @media (min-width: 992px) {
+            .stats-cards {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            
+            .search-bar {
+                width: 350px;
+            }
+            
+            .user-info {
+                display: flex;
+            }
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--light-gray);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--gray);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--dark-gray);
+        }
+
+        /* Tungi rejimda scrollbar */
+        [data-theme="dark"] ::-webkit-scrollbar-track {
+            background: #2A2A2A;
+        }
+
+        [data-theme="dark"] ::-webkit-scrollbar-thumb {
+            background: #555;
+        }
+
+        [data-theme="dark"] ::-webkit-scrollbar-thumb:hover {
+            background: #777;
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar - Hidden on mobile -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <i class="fas fa-truck"></i>
+                </div>
+                <h2>Logistika</h2>
+            </div>
+            
+            <div class="menu-label">Asosiy</div>
+            <div class="sidebar-menu">
+                <div class="menu-item active">
+                    <i class="fas fa-home"></i>
+                    <span>Bosh sahifa</span>
+                </div>
+                <div class="menu-item">
+                    <i class="fas fa-truck"></i>
+                    <span>Yuklar</span>
+                </div>
+                <div class="menu-item">
+                    <i class="fas fa-route"></i>
+                    <span>Marshrutlar</span>
+                </div>
+                <div class="menu-item">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <span>Kuzatish</span>
+                </div>
+            </div>
+            
+            <div class="menu-label">Boshqalar</div>
+            <div class="sidebar-menu">
+                <div class="menu-item">
+                    <i class="fas fa-users"></i>
+                    <span>Mijozlar</span>
+                </div>
+                <div class="menu-item">
+                    <i class="fas fa-chart-bar"></i>
+                    <span>Hisobotlar</span>
+                </div>
+                <div class="menu-item">
+                    <i class="fas fa-cog"></i>
+                    <span>Sozlamalar</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Top Header - Fixed -->
+            <div class="top-header">
+                <div class="header-left">
+                    <button class="menu-toggle">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <div class="logo-mobile">
+                        <i class="fas fa-truck"></i>
+                        <span>Logistika</span>
+                    </div>
+                    <div class="search-bar">
+                        <i class="fas fa-search"></i>
+                        <input type="text" placeholder="Yuklarni qidirish...">
+                    </div>
+                </div>
+                <div class="header-right">
+                    <button class="theme-toggle" id="themeToggle">
+                        <i class="fas fa-moon"></i>
+                    </button>
+                    <div class="notification-icon" id="notificationIcon">
+                        <i class="fas fa-bell"></i>
+                        <span class="notification-badge">5</span>
+                    </div>
+                    <div class="user-profile" id="userProfile">
+                        <img src="https://ui-avatars.com/api/?name=Azamat+Yusupov&background=D32F2F&color=fff" alt="User">
+                        <div class="user-info">
+                            <span class="user-name">Azamat Yusupov</span>
+                            <span class="user-role">Logistika mutaxassisi</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Account Dropdown Menu -->
+                    <div class="account-menu" id="accountMenu">
+                        <div class="account-header">
+                            <img src="https://ui-avatars.com/api/?name=Azamat+Yusupov&background=D32F2F&color=fff" alt="User">
+                            <div class="account-user-info">
+                                <div class="account-user-name">Azamat Yusupov</div>
+                                <div class="account-user-role">Logistika mutaxassisi</div>
+                            </div>
+                        </div>
+                        <div class="account-menu-items">
+                            <a href="#" class="account-menu-item">
+                                <i class="fas fa-user"></i>
+                                <span>Mening profilim</span>
+                            </a>
+                            <a href="#" class="account-menu-item">
+                                <i class="fas fa-cog"></i>
+                                <span>Sozlamalar</span>
+                            </a>
+                            <a href="#" class="account-menu-item">
+                                <i class="fas fa-shield-alt"></i>
+                                <span>Xavfsizlik</span>
+                            </a>
+                            <div class="account-menu-divider"></div>
+                            <a href="#" class="account-menu-item">
+                                <i class="fas fa-question-circle"></i>
+                                <span>Yordam</span>
+                            </a>
+                            <a href="#" class="account-menu-item">
+                                <i class="fas fa-headset"></i>
+                                <span>Qo'llab-quvvatlash</span>
+                            </a>
+                            <div class="account-menu-divider"></div>
+                            <a href="#" class="account-menu-item">
+                                <i class="fas fa-sign-out-alt"></i>
+                                <span>Chiqish</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Notifications Panel -->
+            <div class="notifications-panel" id="notificationsPanel">
+                <div class="notifications-header">
+                    <h3>Bildirishnomalar</h3>
+                    <button class="close-menu" id="closeNotifications">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                
+                <div class="notifications-tabs">
+                    <div class="notification-tab active" data-tab="all">Barchasi</div>
+                    <div class="notification-tab" data-tab="unread">O'qilmagan</div>
+                </div>
+                
+                <div class="notifications-list">
+                    <!-- System Notification -->
+                    <div class="notification-item system unread" data-type="system">
+                        <i class="notification-icon fas fa-info-circle"></i>
+                        <div class="notification-content">
+                            <div class="notification-title">Tizim yangilandi</div>
+                            <div class="notification-text">Logistika tizimi yangi versiyaga yangilandi. Yangi funksionalliklar qo'shildi.</div>
+                            <div class="notification-time">Bugun, 10:30</div>
+                        </div>
+                        <div class="notification-unread-dot"></div>
+                    </div>
+                    
+                    <!-- Warning Notification -->
+                    <div class="notification-item warning unread" data-type="warning">
+                        <i class="notification-icon fas fa-exclamation-triangle"></i>
+                        <div class="notification-content">
+                            <div class="notification-title">Yuk kechikmoqda</div>
+                            <div class="notification-text">#12348 raqamli yuk rejalashtirilgan vaqtida yetkazilmadi. Sabab: yo'l traffici.</div>
+                            <div class="notification-time">Bugun, 09:15</div>
+                        </div>
+                        <div class="notification-unread-dot"></div>
+                    </div>
+                    
+                    <!-- Important Notification -->
+                    <div class="notification-item important read" data-type="important">
+                        <i class="notification-icon fas fa-exclamation-circle"></i>
+                        <div class="notification-content">
+                            <div class="notification-title">Muhim xabar</div>
+                            <div class="notification-text">Yangi qoidalar joriy etildi. Yuk tashish tartibi o'zgardi.</div>
+                            <div class="notification-time">Kecha, 16:45</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Success Notification -->
+                    <div class="notification-item success read" data-type="success">
+                        <i class="notification-icon fas fa-check-circle"></i>
+                        <div class="notification-content">
+                            <div class="notification-title">Yuk yetkazildi</div>
+                            <div class="notification-text">#12345 raqamli yuk muvaffaqiyatli yetkazib berildi. Mijoz qoniqdi.</div>
+                            <div class="notification-time">Kecha, 14:20</div>
+                        </div>
+                    </div>
+                    
+                    <!-- System Notification -->
+                    <div class="notification-item system read" data-type="system">
+                        <i class="notification-icon fas fa-truck"></i>
+                        <div class="notification-content">
+                            <div class="notification-title">Yuk yo'lda</div>
+                            <div class="notification-text">#12346 raqamli yuk Samarqandga yo'l oldi. Taxminiy yetish vahti: 3 soat.</div>
+                            <div class="notification-time">Kecha, 11:30</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="notifications-footer">
+                    <button class="mark-all-read" id="markAllRead">Barchasini o'qilgan deb belgilash</button>
+                </div>
+            </div>
+
+            <!-- Content Area -->
+            <div class="content">
+                <h1 class="dashboard-title">Boshqaruv paneli</h1>
+                <p class="dashboard-subtitle">Yuklar va logistika operatsiyalarini boshqaring</p>
+
+                <!-- Filter Section -->
+                <div class="filter-section">
+                    <div class="filter-group">
+                        <span class="filter-label">Holati</span>
+                        <select class="filter-select">
+                            <option>Barchasi</option>
+                            <option>Yo'lda</option>
+                            <option>Kutilmoqda</option>
+                            <option>Yetkazilgan</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <span class="filter-label">Sanasi</span>
+                        <select class="filter-select">
+                            <option>Bugun</option>
+                            <option>Kecha</option>
+                            <option>Oxirgi 7 kun</option>
+                            <option>Oxirgi 30 kun</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <span class="filter-label">Turkumi</span>
+                        <select class="filter-select">
+                            <option>Barchasi</option>
+                            <option>Oddiy</option>
+                            <option>Muhim</option>
+                            <option>Shoshilinch</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <span class="filter-label">Saralash</span>
+                        <select class="filter-select">
+                            <option>Yangilar</option>
+                            <option>Eskilar</option>
+                            <option>Holati</option>
+                            <option>Manzili</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Stats Cards -->
+                <div class="stats-cards">
+                    <div class="stat-card">
+                        <div class="stat-icon red">
+                            <i class="fas fa-box"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3>142</h3>
+                            <p>Jami yuklar</p>
+                            <div class="stat-change positive">
+                                <i class="fas fa-arrow-up"></i> 12% o'tgan oydan
+                            </div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon dark">
+                            <i class="fas fa-truck-loading"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3>38</h3>
+                            <p>Yo'ldagi yuklar</p>
+                            <div class="stat-change positive">
+                                <i class="fas fa-arrow-up"></i> 5% o'tgan haftadan
+                            </div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon blue">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3>104</h3>
+                            <p>Yetkazilgan yuklar</p>
+                            <div class="stat-change positive">
+                                <i class="fas fa-arrow-up"></i> 8% o'tgan oydan
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts and Tables -->
+                <div class="charts-tables">
+                    <div class="chart-container">
+                        <div class="section-title">
+                            <span>Yuklar statistikasi</span>
+                            <a href="#" class="view-all">Batafsil</a>
+                        </div>
+                        <div id="chart" style="height: 250px;">
+                            <!-- Chart will be rendered here -->
+                            <div style="display: flex; align-items: flex-end; height: 100%; padding-top: 20px; gap: 10px;">
+                                <div style="flex: 1; display: flex; flex-direction: column; align-items: center;">
+                                    <div style="background: linear-gradient(180deg, var(--primary-red) 0%, var(--light-red) 100%); width: 30px; height: 120px; border-radius: 6px 6px 0 0;"></div>
+                                    <span style="margin-top: 8px; font-size: 0.8rem;">Du</span>
+                                </div>
+                                <div style="flex: 1; display: flex; flex-direction: column; align-items: center;">
+                                    <div style="background: linear-gradient(180deg, var(--primary-red) 0%, var(--light-red) 100%); width: 30px; height: 160px; border-radius: 6px 6px 0 0;"></div>
+                                    <span style="margin-top: 8px; font-size: 0.8rem;">Se</span>
+                                </div>
+                                <div style="flex: 1; display: flex; flex-direction: column; align-items: center;">
+                                    <div style="background: linear-gradient(180deg, var(--primary-red) 0%, var(--light-red) 100%); width: 30px; height: 180px; border-radius: 6px 6px 0 0;"></div>
+                                    <span style="margin-top: 8px; font-size: 0.8rem;">Ch</span>
+                                </div>
+                                <div style="flex: 1; display: flex; flex-direction: column; align-items: center;">
+                                    <div style="background: linear-gradient(180deg, var(--primary-red) 0%, var(--light-red) 100%); width: 30px; height: 140px; border-radius: 6px 6px 0 0;"></div>
+                                    <span style="margin-top: 8px; font-size: 0.8rem;">Pa</span>
+                                </div>
+                                <div style="flex: 1; display: flex; flex-direction: column; align-items: center;">
+                                    <div style="background: linear-gradient(180deg, var(--primary-red) 0%, var(--light-red) 100%); width: 30px; height: 100px; border-radius: 6px 6px 0 0;"></div>
+                                    <span style="margin-top: 8px; font-size: 0.8rem;">Ju</span>
+                                </div>
+                                <div style="flex: 1; display: flex; flex-direction: column; align-items: center;">
+                                    <div style="background: linear-gradient(180deg, var(--primary-red) 0%, var(--light-red) 100%); width: 30px; height: 70px; border-radius: 6px 6px 0 0;"></div>
+                                    <span style="margin-top: 8px; font-size: 0.8rem;">Sh</span>
+                                </div>
+                                <div style="flex: 1; display: flex; flex-direction: column; align-items: center;">
+                                    <div style="background: linear-gradient(180deg, var(--primary-red) 0%, var(--light-red) 100%); width: 30px; height: 40px; border-radius: 6px 6px 0 0;"></div>
+                                    <span style="margin-top: 8px; font-size: 0.8rem;">Ya</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="table-container">
+                        <div class="section-title">
+                            <span>So'nggi yuklar</span>
+                            <a href="#" class="view-all">Hammasi</a>
+                        </div>
+                        <table class="deliveries-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Manzil</th>
+                                    <th>Holat</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>#12345</td>
+                                    <td>Toshkent sh.</td>
+                                    <td><span class="status delivered">Yetkazildi</span></td>
+                                </tr>
+                                <tr>
+                                    <td>#12346</td>
+                                    <td>Samarqand sh.</td>
+                                    <td><span class="status in-transit">Yo'lda</span></td>
+                                </tr>
+                                <tr>
+                                    <td>#12347</td>
+                                    <td>Buxoro sh.</td>
+                                    <td><span class="status pending">Kutilmoqda</span></td>
+                                </tr>
+                                <tr>
+                                    <td>#12348</td>
+                                    <td>Andijon sh.</td>
+                                    <td><span class="status in-transit">Yo'lda</span></td>
+                                </tr>
+                                <tr>
+                                    <td>#12349</td>
+                                    <td>Farg'ona sh.</td>
+                                    <td><span class="status delivered">Yetkazildi</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Map Container -->
+                <div class="map-container">
+                    <div class="section-title">
+                        <span>Yuklarning joylashuvi</span>
+                        <a href="#" class="view-all">Kengaytirilgan xarita</a>
+                    </div>
+                    <div id="map"></div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Bottom Navigation - Mobile -->
+        <div class="bottom-nav">
+            <div class="nav-items">
+                <a href="#" class="nav-item active">
+                    <i class="fas fa-home"></i>
+                    <span>Bosh</span>
+                </a>
+                <a href="#" class="nav-item">
+                    <i class="fas fa-truck"></i>
+                    <span>Yuklar</span>
+                </a>
+                <a href="#" class="nav-item">
+                    <i class="fas fa-route"></i>
+                    <span>Marshrut</span>
+                </a>
+                <a href="#" class="nav-item">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <span>Kuzatish</span>
+                </a>
+                <a href="#" class="nav-item">
+                    <i class="fas fa-user"></i>
+                    <span>Profil</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mobile Menu Modal -->
+    <div class="mobile-menu-modal" id="mobileMenuModal">
+        <div class="mobile-menu-content" id="mobileMenuContent">
+            <div class="mobile-menu-header">
+                <h2>Logistika</h2>
+                <button class="close-menu" id="closeMenu">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="mobile-menu-items">
+                <div class="mobile-menu-item active">
+                    <i class="fas fa-home"></i>
+                    <span>Bosh sahifa</span>
+                </div>
+                <div class="mobile-menu-item">
+                    <i class="fas fa-truck"></i>
+                    <span>Yuklar</span>
+                </div>
+                <div class="mobile-menu-item">
+                    <i class="fas fa-route"></i>
+                    <span>Marshrutlar</span>
+                </div>
+                <div class="mobile-menu-item">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <span>Kuzatish</span>
+                </div>
+                <div class="mobile-menu-item">
+                    <i class="fas fa-users"></i>
+                    <span>Mijozlar</span>
+                </div>
+                <div class="mobile-menu-item">
+                    <i class="fas fa-chart-bar"></i>
+                    <span>Hisobotlar</span>
+                </div>
+                <div class="mobile-menu-item">
+                    <i class="fas fa-cog"></i>
+                    <span>Sozlamalar</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
+    <script>
+        // Mobile menu toggle
+        document.querySelector('.menu-toggle').addEventListener('click', function() {
+            document.getElementById('mobileMenuModal').style.display = 'flex';
+            setTimeout(function() {
+                document.getElementById('mobileMenuContent').style.transform = 'translateX(0)';
+            }, 10);
+        });
+
+        // Close mobile menu
+        document.getElementById('closeMenu').addEventListener('click', function() {
+            document.getElementById('mobileMenuContent').style.transform = 'translateX(-100%)';
+            setTimeout(function() {
+                document.getElementById('mobileMenuModal').style.display = 'none';
+            }, 300);
+        });
+
+        // Close menu when clicking outside
+        document.getElementById('mobileMenuModal').addEventListener('click', function(e) {
+            if (e.target === document.getElementById('mobileMenuModal')) {
+                document.getElementById('mobileMenuContent').style.transform = 'translateX(-100%)';
+                setTimeout(function() {
+                    document.getElementById('mobileMenuModal').style.display = 'none';
+                }, 300);
+            }
+        });
+
+        // Menu item click
+        document.querySelectorAll('.mobile-menu-item').forEach(item => {
+            item.addEventListener('click', function() {
+                document.querySelectorAll('.mobile-menu-item').forEach(i => i.classList.remove('active'));
+                this.classList.add('active');
+                
+                // Close menu after selection
+                document.getElementById('mobileMenuContent').style.transform = 'translateX(-100%)';
+                setTimeout(function() {
+                    document.getElementById('mobileMenuModal').style.display = 'none';
+                }, 300);
+            });
+        });
+
+        // Bottom navigation item click
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.addEventListener('click', function(e) {
+                e.preventDefault();
+                document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+
+        // Theme toggle
+        const themeToggle = document.getElementById('themeToggle');
+        const themeIcon = themeToggle.querySelector('i');
+        
+        themeToggle.addEventListener('click', function() {
+            if (document.body.getAttribute('data-theme') === 'dark') {
+                document.body.removeAttribute('data-theme');
+                themeIcon.classList.remove('fa-sun');
+                themeIcon.classList.add('fa-moon');
+                localStorage.setItem('theme', 'light');
+            } else {
+                document.body.setAttribute('data-theme', 'dark');
+                themeIcon.classList.remove('fa-moon');
+                themeIcon.classList.add('fa-sun');
+                localStorage.setItem('theme', 'dark');
+            }
+        });
+
+        // Check for saved theme preference
+        if (localStorage.getItem('theme') === 'dark') {
+            document.body.setAttribute('data-theme', 'dark');
+            themeIcon.classList.remove('fa-moon');
+            themeIcon.classList.add('fa-sun');
+        }
+
+        // Notifications panel
+        const notificationIcon = document.getElementById('notificationIcon');
+        const notificationsPanel = document.getElementById('notificationsPanel');
+        const closeNotifications = document.getElementById('closeNotifications');
+        
+        notificationIcon.addEventListener('click', function(e) {
+            e.stopPropagation();
+            notificationsPanel.classList.toggle('active');
+        });
+        
+        closeNotifications.addEventListener('click', function() {
+            notificationsPanel.classList.remove('active');
+        });
+
+        // Close notifications panel when clicking outside
+        document.addEventListener('click', function(e) {
+            if (!notificationIcon.contains(e.target) && !notificationsPanel.contains(e.target)) {
+                notificationsPanel.classList.remove('active');
+            }
+        });
+
+        // Mark all notifications as read
+        document.getElementById('markAllRead').addEventListener('click', function() {
+            document.querySelectorAll('.notification-item.unread').forEach(item => {
+                item.classList.remove('unread');
+                item.classList.add('read');
+                const dot = item.querySelector('.notification-unread-dot');
+                if (dot) dot.remove();
+            });
+            
+            // Update badge count
+            document.querySelector('.notification-badge').textContent = '0';
+        });
+
+        // Notification tabs
+        document.querySelectorAll('.notification-tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                document.querySelectorAll('.notification-tab').forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+                
+                const tabType = this.getAttribute('data-tab');
+                const notifications = document.querySelectorAll('.notification-item');
+                
+                notifications.forEach(notification => {
+                    if (tabType === 'all') {
+                        notification.style.display = 'flex';
+                    } else if (tabType === 'unread') {
+                        if (notification.classList.contains('unread')) {
+                            notification.style.display = 'flex';
+                        } else {
+                            notification.style.display = 'none';
+                        }
+                    }
+                });
+            });
+        });
+
+        // Mark notification as read when clicked
+        document.querySelectorAll('.notification-item').forEach(item => {
+            item.addEventListener('click', function() {
+                if (this.classList.contains('unread')) {
+                    this.classList.remove('unread');
+                    this.classList.add('read');
+                    const dot = this.querySelector('.notification-unread-dot');
+                    if (dot) dot.remove();
+                    
+                    // Update badge count
+                    const unreadCount = document.querySelectorAll('.notification-item.unread').length;
+                    document.querySelector('.notification-badge').textContent = unreadCount;
+                }
+            });
+        });
+
+        // Account dropdown menu
+        const userProfile = document.getElementById('userProfile');
+        const accountMenu = document.getElementById('accountMenu');
+        
+        userProfile.addEventListener('click', function(e) {
+            e.stopPropagation();
+            accountMenu.classList.toggle('active');
+        });
+
+        // Close account menu when clicking outside
+        document.addEventListener('click', function(e) {
+            if (!userProfile.contains(e.target) && !accountMenu.contains(e.target)) {
+                accountMenu.classList.remove('active');
+            }
+        });
+
+        // Initialize map
+        function initMap() {
+            const map = L.map('map').setView([41.3110, 69.2406], 6);
+            
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+            }).addTo(map);
+            
+            // Add markers for deliveries
+            const deliveries = [
+                {id: '#12345', lat: 41.3110, lng: 69.2406, city: 'Toshkent', status: 'delivered'},
+                {id: '#12346', lat: 39.6542, lng: 66.9597, city: 'Samarqand', status: 'in-transit'},
+                {id: '#12347', lat: 39.7756, lng: 64.4236, city: 'Buxoro', status: 'pending'},
+                {id: '#12348', lat: 40.7833, lng: 72.3333, city: 'Andijon', status: 'in-transit'},
+                {id: '#12349', lat: 40.3864, lng: 71.7864, city: 'Farg\'ona', status: 'delivered'}
+            ];
+            
+            deliveries.forEach(delivery => {
+                let iconColor;
+                
+                if (delivery.status === 'delivered') {
+                    iconColor = 'green';
+                } else if (delivery.status === 'in-transit') {
+                    iconColor = 'blue';
+                } else {
+                    iconColor = 'orange';
+                }
+                
+                const icon = L.divIcon({
+                    className: 'custom-icon',
+                    html: `<div style="background-color: ${iconColor}; width: 12px; height: 12px; border-radius: 50%; border: 2px solid white; box-shadow: 0 0 10px rgba(0,0,0,0.5);"></div>`,
+                    iconSize: [16, 16],
+                    iconAnchor: [8, 8]
+                });
+                
+                const marker = L.marker([delivery.lat, delivery.lng], {icon: icon}).addTo(map);
+                marker.bindPopup(`<b>${delivery.id}</b><br>${delivery.city}<br><span class="status ${delivery.status}">${delivery.status === 'delivered' ? 'Yetkazildi' : delivery.status === 'in-transit' ? 'Yo\'lda' : 'Kutilmoqda'}</span>`);
+            });
+        }
+
+        // Initialize map when page loads
+        window.onload = function() {
+            initMap();
+        };
+    </script>
+</body>
+</html>

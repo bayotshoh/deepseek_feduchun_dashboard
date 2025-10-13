@@ -1,0 +1,2029 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hisob-kitoblar | Logistika</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-red: #D32F2F;
+            --dark-red: #B71C1C;
+            --light-red: #EF5350;
+            --pale-red: #FFEBEE;
+            --white: #FFFFFF;
+            --light-gray: #F5F5F5;
+            --gray: #9E9E9E;
+            --dark-gray: #424242;
+            --black: #212121;
+            --border-radius: 12px;
+            --transition: all 0.3s ease;
+            --shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            --shadow-hover: 0 8px 30px rgba(0, 0, 0, 0.12);
+        }
+
+        [data-theme="dark"] {
+            --white: #1E1E1E;
+            --light-gray: #2D2D2D;
+            --gray: #858585;
+            --dark-gray: #B4B4B4;
+            --black: #F5F5F5;
+            --pale-red: #4A2A2A;
+            --shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            --shadow-hover: 0 8px 30px rgba(0, 0, 0, 0.4);
+            --sidebar-bg: #1E1E1E;
+            --sidebar-hover: #2D2D2D;
+            --sidebar-active: #2D2D2D;
+            --sidebar-text: #F5F5F5;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        body {
+            background-color: var(--light-gray);
+            color: var(--black);
+            line-height: 1.6;
+            max-width: 100vw;
+            overflow-x: hidden;
+            transition: background-color 0.3s ease;
+        }
+
+        /* Layout */
+        .dashboard-container {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            width: 100vw;
+        }
+
+        /* Sidebar - Hidden on mobile */
+        .sidebar {
+            display: none;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+        }
+
+        /* Top Header - Fixed */
+        .top-header {
+            background-color: var(--white);
+            padding: 0 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: var(--shadow);
+            height: 60px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            width: 100%;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+        }
+
+        .menu-toggle {
+            display: block;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: var(--black);
+            cursor: pointer;
+            margin-right: 15px;
+        }
+
+        .logo-mobile {
+            display: flex;
+            align-items: center;
+        }
+
+        .logo-mobile i {
+            color: var(--primary-red);
+            font-size: 24px;
+            margin-right: 10px;
+        }
+
+        .logo-mobile span {
+            font-weight: 700;
+            font-size: 1.2rem;
+        }
+
+        .search-bar {
+            display: none;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            position: relative;
+        }
+
+        .theme-toggle {
+            background: none;
+            border: none;
+            color: var(--black);
+            font-size: 1.2rem;
+            cursor: pointer;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: var(--transition);
+        }
+
+        .theme-toggle:hover {
+            background-color: var(--light-gray);
+        }
+
+        .notification-icon {
+            position: relative;
+            cursor: pointer;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: var(--transition);
+        }
+
+        .notification-icon:hover {
+            background-color: var(--pale-red);
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: -2px;
+            right: -2px;
+            background-color: var(--primary-red);
+            color: var(--white);
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            font-size: 0.7rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border: 2px solid var(--white);
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 50px;
+            transition: var(--transition);
+            position: relative;
+        }
+
+        .user-profile:hover {
+            background-color: var(--light-gray);
+        }
+
+        .user-profile img {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--light-gray);
+        }
+
+        .user-info {
+            display: none;
+        }
+
+        /* User Account Dropdown Menu */
+        .account-menu {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background-color: var(--white);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-hover);
+            width: 220px;
+            z-index: 1000;
+            margin-top: 10px;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-10px);
+            transition: var(--transition);
+        }
+
+        .account-menu.active {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .account-header {
+            padding: 15px;
+            border-bottom: 1px solid var(--light-gray);
+            display: flex;
+            align-items: center;
+        }
+
+        .account-header img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            margin-right: 10px;
+            object-fit: cover;
+        }
+
+        .account-user-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .account-user-name {
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: var(--black);
+        }
+
+        .account-user-role {
+            font-size: 0.8rem;
+            color: var(--gray);
+        }
+
+        .account-menu-items {
+            padding: 10px 0;
+        }
+
+        .account-menu-item {
+            display: flex;
+            align-items: center;
+            padding: 10px 15px;
+            transition: var(--transition);
+            color: var(--black);
+            text-decoration: none;
+        }
+
+        .account-menu-item:hover {
+            background-color: var(--light-gray);
+        }
+
+        .account-menu-item i {
+            margin-right: 10px;
+            width: 20px;
+            text-align: center;
+            color: var(--gray);
+        }
+
+        .account-menu-divider {
+            height: 1px;
+            background-color: var(--light-gray);
+            margin: 5px 0;
+        }
+
+        /* Content Area */
+        .content {
+            padding: 20px 15px;
+            flex: 1;
+            width: 100%;
+        }
+
+        .dashboard-title {
+            margin-bottom: 10px;
+            font-weight: 700;
+            font-size: 1.5rem;
+            color: var(--black);
+        }
+
+        .dashboard-subtitle {
+            color: var(--gray);
+            margin-bottom: 20px;
+            font-size: 1rem;
+        }
+
+        /* Stats Cards */
+        .stats-cards {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 16px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background-color: var(--white);
+            border-radius: var(--border-radius);
+            padding: 20px;
+            box-shadow: var(--shadow);
+            display: flex;
+            align-items: center;
+            transition: var(--transition);
+            width: 100%;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-right: 15px;
+            font-size: 1.3rem;
+            color: var(--white);
+        }
+
+        .stat-icon.red {
+            background: linear-gradient(45deg, var(--primary-red), var(--light-red));
+        }
+
+        .stat-icon.blue {
+            background: linear-gradient(45deg, #1976D2, #42A5F5);
+        }
+
+        .stat-icon.green {
+            background: linear-gradient(45deg, #388E3C, #4CAF50);
+        }
+
+        .stat-icon.orange {
+            background: linear-gradient(45deg, #FF9800, #FFB74D);
+        }
+
+        .stat-info h3 {
+            font-size: 1.6rem;
+            margin-bottom: 5px;
+            font-weight: 700;
+        }
+
+        .stat-info p {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        .stat-change {
+            margin-top: 5px;
+            font-size: 0.8rem;
+            display: flex;
+            align-items: center;
+        }
+
+        .stat-change.positive {
+            color: #4CAF50;
+        }
+
+        .stat-change.negative {
+            color: #F44336;
+        }
+
+        /* Filter Section */
+        .filter-section {
+            background-color: var(--white);
+            border-radius: var(--border-radius);
+            padding: 15px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            min-width: 120px;
+        }
+
+        .filter-label {
+            font-size: 0.8rem;
+            color: var(--gray);
+            margin-bottom: 5px;
+        }
+
+        .filter-select {
+            padding: 10px 12px;
+            border-radius: 8px;
+            border: 1px solid var(--light-gray);
+            background-color: var(--white);
+            color: var(--black);
+            font-size: 0.9rem;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 10px center;
+            background-size: 16px;
+            padding-right: 35px;
+        }
+
+        .filter-input {
+            padding: 10px 12px;
+            border-radius: 8px;
+            border: 1px solid var(--light-gray);
+            background-color: var(--white);
+            color: var(--black);
+            font-size: 0.9rem;
+        }
+
+        /* Table Container */
+        .table-container {
+            background-color: var(--white);
+            border-radius: var(--border-radius);
+            padding: 20px;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .table-container:hover {
+            box-shadow: var(--shadow-hover);
+        }
+
+        .section-title {
+            margin-bottom: 15px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--light-gray);
+            font-weight: 600;
+            font-size: 1.1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .view-all {
+            font-size: 0.8rem;
+            color: var(--primary-red);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        /* Calculations Table */
+        .calculations-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1000px;
+        }
+
+        .calculations-table th, .calculations-table td {
+            padding: 12px 8px;
+            text-align: left;
+            border-bottom: 1px solid var(--light-gray);
+            font-size: 0.9rem;
+        }
+
+        .calculations-table th {
+            color: var(--gray);
+            font-weight: 500;
+            font-size: 0.85rem;
+            white-space: nowrap;
+        }
+
+        .calculations-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .calculations-table tr {
+            transition: var(--transition);
+        }
+
+        .calculations-table tr:hover {
+            background-color: var(--pale-red);
+        }
+
+        .status {
+            padding: 5px 10px;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            display: inline-block;
+            font-weight: 500;
+        }
+
+        .status.paid {
+            background-color: rgba(76, 175, 80, 0.15);
+            color: #4CAF50;
+        }
+
+        .status.pending {
+            background-color: rgba(255, 152, 0, 0.15);
+            color: #FF9800;
+        }
+
+        .status.overdue {
+            background-color: rgba(244, 67, 54, 0.15);
+            color: #F44336;
+        }
+
+        .action-btn {
+            background-color: var(--primary-red);
+            color: var(--white);
+            border: none;
+            border-radius: 6px;
+            padding: 6px 12px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .action-btn:hover {
+            background-color: var(--dark-red);
+        }
+
+        .action-btn.secondary {
+            background-color: var(--light-gray);
+            color: var(--dark-gray);
+        }
+
+        .action-btn.secondary:hover {
+            background-color: var(--gray);
+            color: var(--white);
+        }
+
+        /* Pagination */
+        .pagination {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px solid var(--light-gray);
+        }
+
+        .pagination-info {
+            font-size: 0.9rem;
+            color: var(--gray);
+        }
+
+        .pagination-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .pagination-btn {
+            background-color: var(--white);
+            border: 1px solid var(--light-gray);
+            border-radius: 6px;
+            padding: 8px 12px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .pagination-btn:hover:not(:disabled) {
+            background-color: var(--pale-red);
+            border-color: var(--primary-red);
+        }
+
+        .pagination-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .pagination-pages {
+            display: flex;
+            gap: 5px;
+        }
+
+        .page-number {
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .page-number:hover {
+            background-color: var(--light-gray);
+        }
+
+        .page-number.active {
+            background-color: var(--primary-red);
+            color: var(--white);
+        }
+
+        /* Modal for calculation details */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 2000;
+            display: none;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background-color: var(--white);
+            border-radius: var(--border-radius);
+            width: 90%;
+            max-width: 800px;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow-hover);
+            transform: translateY(-20px);
+            opacity: 0;
+            transition: transform 0.3s ease, opacity 0.3s ease;
+        }
+
+        .modal-overlay.active .modal-content {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .modal-header {
+            padding: 20px;
+            border-bottom: 1px solid var(--light-gray);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-title {
+            font-weight: 600;
+            font-size: 1.2rem;
+            color: var(--black);
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            color: var(--gray);
+            font-size: 1.5rem;
+            cursor: pointer;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: var(--transition);
+        }
+
+        .close-modal:hover {
+            background-color: var(--light-gray);
+            color: var(--black);
+        }
+
+        .modal-body {
+            padding: 20px;
+        }
+
+        .calculation-info {
+            margin-bottom: 20px;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .info-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .info-label {
+            font-weight: 500;
+            color: var(--dark-gray);
+            font-size: 0.85rem;
+            margin-bottom: 5px;
+        }
+
+        .info-value {
+            font-size: 1rem;
+        }
+
+        .cost-breakdown {
+            margin-top: 20px;
+            background-color: var(--light-gray);
+            border-radius: var(--border-radius);
+            padding: 15px;
+        }
+
+        .cost-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+        }
+
+        .cost-item:last-child {
+            border-bottom: none;
+        }
+
+        .cost-total {
+            font-weight: 600;
+            font-size: 1.1rem;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 2px solid var(--dark-gray);
+        }
+
+        /* Bottom Navigation - Mobile */
+        .bottom-nav {
+            display: flex;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background-color: var(--white);
+            box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+            padding: 8px 0;
+        }
+
+        .nav-items {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            width: 100%;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-decoration: none;
+            color: var(--gray);
+            font-size: 0.7rem;
+            padding: 5px;
+            border-radius: 8px;
+            transition: var(--transition);
+            flex: 1;
+            max-width: 20%;
+        }
+
+        .nav-item.active {
+            color: var(--primary-red);
+        }
+
+        .nav-item i {
+            font-size: 1.1rem;
+            margin-bottom: 4px;
+        }
+
+        /* Mobile Menu Modal */
+        .mobile-menu-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 2000;
+            display: none;
+            justify-content: flex-start;
+            align-items: flex-start;
+        }
+
+        .mobile-menu-content {
+            width: 80%;
+            max-width: 300px;
+            height: 100%;
+            background: linear-gradient(180deg, var(--primary-red) 0%, var(--dark-red) 100%);
+            color: var(--white);
+            padding: 20px;
+            overflow-y: auto;
+            transform: translateX(-100%);
+            transition: transform 0.3s ease;
+        }
+
+        .mobile-menu-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .mobile-menu-header h2 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--white);
+        }
+
+        .close-menu {
+            background: none;
+            border: none;
+            color: var(--white);
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        .mobile-menu-item {
+            padding: 15px 0;
+            display: flex;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--white);
+        }
+
+        .mobile-menu-item i {
+            margin-right: 15px;
+            font-size: 1.2rem;
+            width: 24px;
+            text-align: center;
+            color: var(--white);
+        }
+
+        /* Sidebar styles for dark theme */
+        [data-theme="dark"] .sidebar {
+            background: var(--sidebar-bg);
+            color: var(--sidebar-text);
+        }
+        
+        [data-theme="dark"] .sidebar-header {
+            border-bottom: 1px solid #333;
+        }
+        
+        [data-theme="dark"] .menu-item {
+            color: var(--sidebar-text);
+        }
+        
+        [data-theme="dark"] .menu-item:hover {
+            background-color: var(--sidebar-hover);
+        }
+        
+        [data-theme="dark"] .menu-item.active {
+            background-color: var(--sidebar-active);
+            color: var(--primary-red);
+        }
+        
+        [data-theme="dark"] .menu-item.active::before {
+            background-color: var(--primary-red);
+        }
+        
+        [data-theme="dark"] .menu-item i {
+            color: var(--sidebar-text);
+        }
+        
+        [data-theme="dark"] .menu-item.active i {
+            color: var(--primary-red);
+        }
+        
+        [data-theme="dark"] .menu-label {
+            color: rgba(245, 245, 245, 0.6);
+        }
+
+        /* Responsive Styles for larger screens */
+        @media (min-width: 768px) {
+            body {
+                padding-bottom: 0;
+            }
+            
+            .dashboard-container {
+                flex-direction: row;
+            }
+            
+            .sidebar {
+                display: block;
+                width: 250px;
+                background: linear-gradient(180deg, var(--primary-red) 0%, var(--dark-red) 100%);
+                color: var(--white);
+                position: fixed;
+                left: 0;
+                top: 0;
+                height: 100vh;
+                z-index: 1000;
+                overflow-y: auto;
+                box-shadow: var(--shadow);
+                transition: var(--transition);
+            }
+            
+            /* Tungi rejimda sidebar */
+            [data-theme="dark"] .sidebar {
+                background: var(--sidebar-bg);
+            }
+            
+            .sidebar-header {
+                padding: 25px;
+                text-align: center;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            /* Tungi rejimda sidebar header */
+            [data-theme="dark"] .sidebar-header {
+                border-bottom: 1px solid #333;
+            }
+            
+            .logo {
+                width: 60px;
+                height: 60px;
+                background-color: var(--white);
+                border-radius: 50%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                margin-bottom: 15px;
+            }
+            
+            .logo i {
+                color: var(--primary-red);
+                font-size: 24px;
+            }
+            
+            /* Tungi rejimda logo */
+            [data-theme="dark"] .logo {
+                background-color: var(--sidebar-text);
+            }
+            
+            [data-theme="dark"] .logo i {
+                color: var(--primary-red);
+            }
+            
+            .sidebar-header h2 {
+                font-size: 1.5rem;
+                font-weight: 600;
+                color: var(--white);
+            }
+            
+            /* Tungi rejimda sarlavha */
+            [data-theme="dark"] .sidebar-header h2 {
+                color: var(--sidebar-text);
+            }
+            
+            .sidebar-menu {
+                padding: 25px 0;
+            }
+            
+            .menu-item {
+                padding: 16px 25px;
+                display: flex;
+                align-items: center;
+                cursor: pointer;
+                transition: var(--transition);
+                position: relative;
+                margin: 6px 15px;
+                border-radius: var(--border-radius);
+                color: var(--white);
+            }
+            
+            .menu-item:hover {
+                background-color: rgba(255, 255, 255, 0.1);
+            }
+            
+            /* Tungi rejimda menu item hover */
+            [data-theme="dark"] .menu-item:hover {
+                background-color: var(--sidebar-hover);
+            }
+            
+            .menu-item.active {
+                background-color: var(--white);
+                color: var(--primary-red);
+                box-shadow: var(--shadow);
+            }
+            
+            /* Tungi rejimda aktiv menu item */
+            [data-theme="dark"] .menu-item.active {
+                background-color: var(--sidebar-active);
+                color: var(--primary-red);
+                box-shadow: var(--shadow);
+            }
+            
+            .menu-item.active::before {
+                content: '';
+                position: absolute;
+                left: 0;
+                top: 0;
+                height: 100%;
+                width: 4px;
+                background-color: var(--white);
+                border-radius: 0 var(--border-radius) var(--border-radius) 0;
+            }
+            
+            /* Tungi rejimda aktiv menu item chizig'i */
+            [data-theme="dark"] .menu-item.active::before {
+                background-color: var(--primary-red);
+            }
+            
+            .menu-item i {
+                margin-right: 15px;
+                font-size: 1.2rem;
+                width: 24px;
+                text-align: center;
+                color: var(--white);
+            }
+            
+            /* Tungi rejimda menu iconlari */
+            [data-theme="dark"] .menu-item i {
+                color: var(--sidebar-text);
+            }
+            
+            /* Tungi rejimda aktiv menu iconlari */
+            [data-theme="dark"] .menu-item.active i {
+                color: var(--primary-red);
+            }
+            
+            .menu-label {
+                font-size: 0.85rem;
+                text-transform: uppercase;
+                letter-spacing: 1px;
+                color: rgba(255, 255, 255, 0.6);
+                padding: 20px 25px 10px;
+            }
+            
+            /* Tungi rejimda menu label */
+            [data-theme="dark"] .menu-label {
+                color: rgba(224, 224, 224, 0.6);
+            }
+            
+            .main-content {
+                margin-left: 250px;
+                width: calc(100% - 250px);
+            }
+            
+            .top-header {
+                padding: 0 30px;
+                height: 70px;
+            }
+            
+            .menu-toggle {
+                display: none;
+            }
+            
+            .logo-mobile {
+                display: none;
+            }
+            
+            .search-bar {
+                display: flex;
+                align-items: center;
+                background-color: var(--light-gray);
+                border-radius: 50px;
+                padding: 10px 20px;
+                width: 300px;
+                transition: var(--transition);
+            }
+            
+            .search-bar:focus-within {
+                box-shadow: 0 0 0 2px var(--primary-red);
+            }
+            
+            .search-bar input {
+                border: none;
+                background: transparent;
+                outline: none;
+                margin-left: 10px;
+                width: 100%;
+                font-size: 0.95rem;
+            }
+            
+            .user-info {
+                display: flex;
+                flex-direction: column;
+                margin-right: 10px;
+            }
+            
+            .user-name {
+                font-weight: 600;
+                font-size: 0.95rem;
+            }
+            
+            .user-role {
+                font-size: 0.8rem;
+                color: var(--gray);
+            }
+            
+            .content {
+                padding: 30px;
+            }
+            
+            .stats-cards {
+                grid-template-columns: repeat(4, 1fr);
+                gap: 24px;
+            }
+            
+            .stat-card {
+                padding: 24px;
+                flex-direction: row;
+            }
+            
+            .stat-icon {
+                width: 60px;
+                height: 60px;
+                margin-right: 20px;
+            }
+            
+            .bottom-nav {
+                display: none;
+            }
+            
+            .mobile-menu-modal {
+                display: none !important;
+            }
+
+            .filter-section {
+                flex-wrap: nowrap;
+            }
+
+            .calculation-info {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+
+        @media (min-width: 992px) {
+            .stats-cards {
+                grid-template-columns: repeat(4, 1fr);
+            }
+            
+            .search-bar {
+                width: 350px;
+            }
+            
+            .user-info {
+                display: flex;
+            }
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--light-gray);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--gray);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--dark-gray);
+        }
+
+        /* Tungi rejimda scrollbar */
+        [data-theme="dark"] ::-webkit-scrollbar-track {
+            background: #2A2A2A;
+        }
+
+        [data-theme="dark"] ::-webkit-scrollbar-thumb {
+            background: #555;
+        }
+
+        [data-theme="dark"] ::-webkit-scrollbar-thumb:hover {
+            background: #777;
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar - Hidden on mobile -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <i class="fas fa-truck"></i>
+                </div>
+                <h2>Logistika</h2>
+            </div>
+            
+            <div class="menu-label">Asosiy</div>
+            <div class="sidebar-menu">
+                <div class="menu-item">
+                    <i class="fas fa-home"></i>
+                    <span>Bosh sahifa</span>
+                </div>
+                <div class="menu-item">
+                    <i class="fas fa-truck"></i>
+                    <span>Yuklar</span>
+                </div>
+                <div class="menu-item">
+                    <i class="fas fa-box"></i>
+                    <span>Yetib kelgan yuklar</span>
+                </div>
+                <div class="menu-item active">
+                    <i class="fas fa-calculator"></i>
+                    <span>Hisob-kitoblar</span>
+                </div>
+            </div>
+            
+            <div class="menu-label">Boshqalar</div>
+            <div class="sidebar-menu">
+                <div class="menu-item">
+                    <i class="fas fa-warehouse"></i>
+                    <span>Ombor manzillari</span>
+                </div>
+                <div class="menu-item">
+                    <i class="fas fa-users"></i>
+                    <span>Mijozlar</span>
+                </div>
+                <div class="menu-item">
+                    <i class="fas fa-chart-bar"></i>
+                    <span>Hisobotlar</span>
+                </div>
+                <div class="menu-item">
+                    <i class="fas fa-cog"></i>
+                    <span>Sozlamalar</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Top Header - Fixed -->
+            <div class="top-header">
+                <div class="header-left">
+                    <button class="menu-toggle">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <div class="logo-mobile">
+                        <i class="fas fa-truck"></i>
+                        <span>Logistika</span>
+                    </div>
+                    <div class="search-bar">
+                        <i class="fas fa-search"></i>
+                        <input type="text" placeholder="Hisoblarni qidirish...">
+                    </div>
+                </div>
+                <div class="header-right">
+                    <button class="theme-toggle" id="themeToggle">
+                        <i class="fas fa-moon"></i>
+                    </button>
+                    <div class="notification-icon" id="notificationIcon">
+                        <i class="fas fa-bell"></i>
+                        <span class="notification-badge">2</span>
+                    </div>
+                    <div class="user-profile" id="userProfile">
+                        <img src="https://ui-avatars.com/api/?name=Azamat+Yusupov&background=D32F2F&color=fff" alt="User">
+                        <div class="user-info">
+                            <span class="user-name">Azamat Yusupov</span>
+                            <span class="user-role">Logistika mutaxassisi</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Account Dropdown Menu -->
+                    <div class="account-menu" id="accountMenu">
+                        <div class="account-header">
+                            <img src="https://ui-avatars.com/api/?name=Azamat+Yusupov&background=D32F2F&color=fff" alt="User">
+                            <div class="account-user-info">
+                                <div class="account-user-name">Azamat Yusupov</div>
+                                <div class="account-user-role">Logistika mutaxassisi</div>
+                            </div>
+                        </div>
+                        <div class="account-menu-items">
+                            <a href="#" class="account-menu-item">
+                                <i class="fas fa-user"></i>
+                                <span>Mening profilim</span>
+                            </a>
+                            <a href="#" class="account-menu-item">
+                                <i class="fas fa-cog"></i>
+                                <span>Sozlamalar</span>
+                            </a>
+                            <a href="#" class="account-menu-item">
+                                <i class="fas fa-shield-alt"></i>
+                                <span>Xavfsizlik</span>
+                            </a>
+                            <div class="account-menu-divider"></div>
+                            <a href="#" class="account-menu-item">
+                                <i class="fas fa-question-circle"></i>
+                                <span>Yordam</span>
+                            </a>
+                            <a href="#" class="account-menu-item">
+                                <i class="fas fa-headset"></i>
+                                <span>Qo'llab-quvvatlash</span>
+                            </a>
+                            <div class="account-menu-divider"></div>
+                            <a href="#" class="account-menu-item">
+                                <i class="fas fa-sign-out-alt"></i>
+                                <span>Chiqish</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Content Area -->
+            <div class="content">
+                <h1 class="dashboard-title">Hisob-kitoblar</h1>
+                <p class="dashboard-subtitle">Yuklaringiz uchun hisob-kitoblar va to'lovlar</p>
+
+                <!-- Stats Cards -->
+                <div class="stats-cards">
+                    <div class="stat-card">
+                        <div class="stat-icon red">
+                            <i class="fas fa-money-bill-wave"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3>2,450,000</h3>
+                            <p>Jami to'lov</p>
+                            <div class="stat-change positive">
+                                <i class="fas fa-arrow-up"></i> 15% o'tgan oydan
+                            </div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon blue">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3>650,000</h3>
+                            <p>Kutilayotgan to'lov</p>
+                            <div class="stat-change negative">
+                                <i class="fas fa-arrow-down"></i> 5% kamaygan
+                            </div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon green">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3>24</h3>
+                            <p>To'langan hisoblar</p>
+                            <div class="stat-change positive">
+                                <i class="fas fa-arrow-up"></i> 4 ta ko'paygan
+                            </div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon orange">
+                            <i class="fas fa-exclamation-triangle"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3>3</h3>
+                            <p>Kechikkan to'lovlar</p>
+                            <div class="stat-change negative">
+                                <i class="fas fa-arrow-up"></i> 1 ta ko'paygan
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Filter Section -->
+                <div class="filter-section">
+                    <div class="filter-group">
+                        <span class="filter-label">Holati</span>
+                        <select class="filter-select" id="statusFilter">
+                            <option value="all">Barchasi</option>
+                            <option value="paid">To'langan</option>
+                            <option value="pending">Kutilmoqda</option>
+                            <option value="overdue">Kechikkan</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <span class="filter-label">Sanasi</span>
+                        <select class="filter-select" id="dateFilter">
+                            <option value="today">Bugun</option>
+                            <option value="yesterday">Kecha</option>
+                            <option value="week">Oxirgi 7 kun</option>
+                            <option value="month">Oxirgi 30 kun</option>
+                            <option value="all">Barcha vaqt</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <span class="filter-label">Trek raqami</span>
+                        <input type="text" class="filter-input" id="trackingFilter" placeholder="Trek raqami...">
+                    </div>
+                    <div class="filter-group">
+                        <span class="filter-label">Saralash</span>
+                        <select class="filter-select" id="sortFilter">
+                            <option value="new">Yangi</option>
+                            <option value="old">Eski</option>
+                            <option value="amount">Summa</option>
+                            <option value="due">To'lov muddati</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Calculations Table -->
+                <div class="table-container">
+                    <div class="section-title">
+                        <span>Hisob-kitoblar ro'yxati</span>
+                        <a href="#" class="view-all">Barchasini ko'rish</a>
+                    </div>
+                    <table class="calculations-table">
+                        <thead>
+                            <tr>
+                                <th>Trek raqami</th>
+                                <th>Yuk nomi</th>
+                                <th>Summa</th>
+                                <th>To'lov turi</th>
+                                <th>Yaratilgan sana</th>
+                                <th>To'lov muddati</th>
+                                <th>Holati</th>
+                                <th>Harakatlar</th>
+                            </tr>
+                        </thead>
+                        <tbody id="calculationsTableBody">
+                            <!-- Table rows will be populated by JavaScript -->
+                        </tbody>
+                    </table>
+                    
+                    <!-- Pagination -->
+                    <div class="pagination">
+                        <div class="pagination-info" id="paginationInfo">
+                            Ko'rsatilmoqda: 1-5 / 27 hisob
+                        </div>
+                        <div class="pagination-controls">
+                            <button class="pagination-btn" id="prevPage" disabled>
+                                <i class="fas fa-chevron-left"></i> Oldingi
+                            </button>
+                            <div class="pagination-pages" id="paginationPages">
+                                <!-- Page numbers will be populated by JavaScript -->
+                            </div>
+                            <button class="pagination-btn" id="nextPage">
+                                Keyingi <i class="fas fa-chevron-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Bottom Navigation - Mobile -->
+        <div class="bottom-nav">
+            <div class="nav-items">
+                <a href="#" class="nav-item">
+                    <i class="fas fa-home"></i>
+                    <span>Bosh</span>
+                </a>
+                <a href="#" class="nav-item">
+                    <i class="fas fa-truck"></i>
+                    <span>Yuklar</span>
+                </a>
+                <a href="#" class="nav-item">
+                    <i class="fas fa-box"></i>
+                    <span>Kelgan</span>
+                </a>
+                <a href="#" class="nav-item active">
+                    <i class="fas fa-calculator"></i>
+                    <span>Hisob</span>
+                </a>
+                <a href="#" class="nav-item">
+                    <i class="fas fa-user"></i>
+                    <span>Profil</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal for calculation details -->
+    <div class="modal-overlay" id="calculationModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" id="modalTitle">Hisob-kitob tafsilotlari</h3>
+                <button class="close-modal" id="closeModal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="calculation-info" id="calculationInfo">
+                    <!-- Calculation info will be populated by JavaScript -->
+                </div>
+                <div class="cost-breakdown">
+                    <h4>Xarajatlar tarkibi</h4>
+                    <div class="cost-item">
+                        <span>Yuk tashish narxi</span>
+                        <span>350,000 UZS</span>
+                    </div>
+                    <div class="cost-item">
+                        <span>Ombor xizmati</span>
+                        <span>75,000 UZS</span>
+                    </div>
+                    <div class="cost-item">
+                        <span>Sug'urta</span>
+                        <span>25,000 UZS</span>
+                    </div>
+                    <div class="cost-item">
+                        <span>Qo'shimcha xizmatlar</span>
+                        <span>50,000 UZS</span>
+                    </div>
+                    <div class="cost-item cost-total">
+                        <span>Jami</span>
+                        <span>500,000 UZS</span>
+                    </div>
+                </div>
+                <div style="margin-top: 20px; display: flex; gap: 10px;">
+                    <button class="action-btn">
+                        <i class="fas fa-print"></i> Chop etish
+                    </button>
+                    <button class="action-btn secondary">
+                        <i class="fas fa-download"></i> Yuklab olish
+                    </button>
+                    <button class="action-btn" style="background-color: #4CAF50;">
+                        <i class="fas fa-credit-card"></i> To'lash
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mobile Menu Modal -->
+    <div class="mobile-menu-modal" id="mobileMenuModal">
+        <div class="mobile-menu-content" id="mobileMenuContent">
+            <div class="mobile-menu-header">
+                <h2>Logistika</h2>
+                <button class="close-menu" id="closeMenu">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="mobile-menu-items">
+                <div class="mobile-menu-item">
+                    <i class="fas fa-home"></i>
+                    <span>Bosh sahifa</span>
+                </div>
+                <div class="mobile-menu-item">
+                    <i class="fas fa-truck"></i>
+                    <span>Yuklar</span>
+                </div>
+                <div class="mobile-menu-item">
+                    <i class="fas fa-box"></i>
+                    <span>Yetib kelgan yuklar</span>
+                </div>
+                <div class="mobile-menu-item active">
+                    <i class="fas fa-calculator"></i>
+                    <span>Hisob-kitoblar</span>
+                </div>
+                <div class="mobile-menu-item">
+                    <i class="fas fa-warehouse"></i>
+                    <span>Ombor manzillari</span>
+                </div>
+                <div class="mobile-menu-item">
+                    <i class="fas fa-users"></i>
+                    <span>Mijozlar</span>
+                </div>
+                <div class="mobile-menu-item">
+                    <i class="fas fa-chart-bar"></i>
+                    <span>Hisobotlar</span>
+                </div>
+                <div class="mobile-menu-item">
+                    <i class="fas fa-cog"></i>
+                    <span>Sozlamalar</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Mobile menu toggle
+        document.querySelector('.menu-toggle').addEventListener('click', function() {
+            document.getElementById('mobileMenuModal').style.display = 'flex';
+            setTimeout(function() {
+                document.getElementById('mobileMenuContent').style.transform = 'translateX(0)';
+            }, 10);
+        });
+
+        // Close mobile menu
+        document.getElementById('closeMenu').addEventListener('click', function() {
+            document.getElementById('mobileMenuContent').style.transform = 'translateX(-100%)';
+            setTimeout(function() {
+                document.getElementById('mobileMenuModal').style.display = 'none';
+            }, 300);
+        });
+
+        // Close menu when clicking outside
+        document.getElementById('mobileMenuModal').addEventListener('click', function(e) {
+            if (e.target === document.getElementById('mobileMenuModal')) {
+                document.getElementById('mobileMenuContent').style.transform = 'translateX(-100%)';
+                setTimeout(function() {
+                    document.getElementById('mobileMenuModal').style.display = 'none';
+                }, 300);
+            }
+        });
+
+        // Menu item click
+        document.querySelectorAll('.mobile-menu-item').forEach(item => {
+            item.addEventListener('click', function() {
+                document.querySelectorAll('.mobile-menu-item').forEach(i => i.classList.remove('active'));
+                this.classList.add('active');
+                
+                // Close menu after selection
+                document.getElementById('mobileMenuContent').style.transform = 'translateX(-100%)';
+                setTimeout(function() {
+                    document.getElementById('mobileMenuModal').style.display = 'none';
+                }, 300);
+            });
+        });
+
+        // Bottom navigation item click
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.addEventListener('click', function(e) {
+                e.preventDefault();
+                document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+
+        // Theme toggle
+        const themeToggle = document.getElementById('themeToggle');
+        const themeIcon = themeToggle.querySelector('i');
+        
+        themeToggle.addEventListener('click', function() {
+            if (document.body.getAttribute('data-theme') === 'dark') {
+                document.body.removeAttribute('data-theme');
+                themeIcon.classList.remove('fa-sun');
+                themeIcon.classList.add('fa-moon');
+                localStorage.setItem('theme', 'light');
+            } else {
+                document.body.setAttribute('data-theme', 'dark');
+                themeIcon.classList.remove('fa-moon');
+                themeIcon.classList.add('fa-sun');
+                localStorage.setItem('theme', 'dark');
+            }
+        });
+
+        // Check for saved theme preference
+        if (localStorage.getItem('theme') === 'dark') {
+            document.body.setAttribute('data-theme', 'dark');
+            themeIcon.classList.remove('fa-moon');
+            themeIcon.classList.add('fa-sun');
+        }
+
+        // Account dropdown menu
+        const userProfile = document.getElementById('userProfile');
+        const accountMenu = document.getElementById('accountMenu');
+        
+        userProfile.addEventListener('click', function(e) {
+            e.stopPropagation();
+            accountMenu.classList.toggle('active');
+        });
+
+        // Close account menu when clicking outside
+        document.addEventListener('click', function(e) {
+            if (!userProfile.contains(e.target) && !accountMenu.contains(e.target)) {
+                accountMenu.classList.remove('active');
+            }
+        });
+
+        // Sample data for calculations
+        const calculationsData = [
+            { 
+                id: 1, 
+                tracking: "TRK-78945612", 
+                shipmentName: "Elektronika", 
+                amount: 500000, 
+                paymentType: "Naqd", 
+                createdDate: "10.11.2023", 
+                dueDate: "15.11.2023", 
+                status: "paid" 
+            },
+            { 
+                id: 2, 
+                tracking: "TRK-78945613", 
+                shipmentName: "Kiyim-kechak", 
+                amount: 350000, 
+                paymentType: "Karta", 
+                createdDate: "09.11.2023", 
+                dueDate: "14.11.2023", 
+                status: "pending" 
+            },
+            { 
+                id: 3, 
+                tracking: "TRK-78945614", 
+                shipmentName: "Uy-ro'zg'or buyumlari", 
+                amount: 750000, 
+                paymentType: "Bank orqali", 
+                createdDate: "08.11.2023", 
+                dueDate: "13.11.2023", 
+                status: "overdue" 
+            },
+            { 
+                id: 4, 
+                tracking: "TRK-78945615", 
+                shipmentName: "Avto ehtiyot qismlari", 
+                amount: 620000, 
+                paymentType: "Naqd", 
+                createdDate: "07.11.2023", 
+                dueDate: "12.11.2023", 
+                status: "paid" 
+            },
+            { 
+                id: 5, 
+                tracking: "TRK-78945616", 
+                shipmentName: "Kitoblar", 
+                amount: 280000, 
+                paymentType: "Karta", 
+                createdDate: "06.11.2023", 
+                dueDate: "11.11.2023", 
+                status: "paid" 
+            },
+            { 
+                id: 6, 
+                tracking: "TRK-78945617", 
+                shipmentName: "O'yinchoqlar", 
+                amount: 420000, 
+                paymentType: "Bank orqali", 
+                createdDate: "05.11.2023", 
+                dueDate: "10.11.2023", 
+                status: "pending" 
+            },
+            { 
+                id: 7, 
+                tracking: "TRK-78945618", 
+                shipmentName: "Sport anjomlari", 
+                amount: 580000, 
+                paymentType: "Naqd", 
+                createdDate: "04.11.2023", 
+                dueDate: "09.11.2023", 
+                status: "paid" 
+            }
+        ];
+
+        // Pagination variables
+        let currentPage = 1;
+        const itemsPerPage = 5;
+        let filteredData = [...calculationsData];
+
+        // DOM elements
+        const calculationsTableBody = document.getElementById('calculationsTableBody');
+        const paginationInfo = document.getElementById('paginationInfo');
+        const paginationPages = document.getElementById('paginationPages');
+        const prevPageBtn = document.getElementById('prevPage');
+        const nextPageBtn = document.getElementById('nextPage');
+
+        // Modal elements
+        const calculationModal = document.getElementById('calculationModal');
+        const modalTitle = document.getElementById('modalTitle');
+        const calculationInfo = document.getElementById('calculationInfo');
+        const closeModal = document.getElementById('closeModal');
+
+        // Filter elements
+        const statusFilter = document.getElementById('statusFilter');
+        const dateFilter = document.getElementById('dateFilter');
+        const trackingFilter = document.getElementById('trackingFilter');
+        const sortFilter = document.getElementById('sortFilter');
+
+        // Function to render table rows
+        function renderTableRows() {
+            const startIndex = (currentPage - 1) * itemsPerPage;
+            const endIndex = startIndex + itemsPerPage;
+            const pageData = filteredData.slice(startIndex, endIndex);
+            
+            calculationsTableBody.innerHTML = '';
+            
+            pageData.forEach(calculation => {
+                const row = document.createElement('tr');
+                
+                // Status class mapping
+                const statusClass = {
+                    'paid': 'paid',
+                    'pending': 'pending',
+                    'overdue': 'overdue'
+                };
+                
+                // Status text mapping
+                const statusText = {
+                    'paid': 'To\'langan',
+                    'pending': 'Kutilmoqda',
+                    'overdue': 'Kechikkan'
+                };
+                
+                row.innerHTML = `
+                    <td>${calculation.tracking}</td>
+                    <td>${calculation.shipmentName}</td>
+                    <td>${calculation.amount.toLocaleString()} UZS</td>
+                    <td>${calculation.paymentType}</td>
+                    <td>${calculation.createdDate}</td>
+                    <td>${calculation.dueDate}</td>
+                    <td><span class="status ${statusClass[calculation.status]}">${statusText[calculation.status]}</span></td>
+                    <td>
+                        <button class="action-btn view-details" data-id="${calculation.id}">
+                            <i class="fas fa-eye"></i> Ko'rish
+                        </button>
+                    </td>
+                `;
+                
+                calculationsTableBody.appendChild(row);
+            });
+            
+            // Add event listeners to detail buttons
+            document.querySelectorAll('.view-details').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const calculationId = parseInt(this.getAttribute('data-id'));
+                    showCalculationDetails(calculationId);
+                });
+            });
+            
+            updatePaginationInfo();
+            renderPaginationButtons();
+        }
+
+        // Function to show calculation details
+        function showCalculationDetails(calculationId) {
+            const calculation = calculationsData.find(c => c.id === calculationId);
+            if (!calculation) return;
+            
+            // Update modal title
+            modalTitle.textContent = `${calculation.tracking} - Hisob-kitob tafsilotlari`;
+            
+            // Update calculation info
+            calculationInfo.innerHTML = `
+                <div class="info-item">
+                    <span class="info-label">Trek raqami:</span>
+                    <span class="info-value">${calculation.tracking}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Yuk nomi:</span>
+                    <span class="info-value">${calculation.shipmentName}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Summa:</span>
+                    <span class="info-value">${calculation.amount.toLocaleString()} UZS</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">To'lov turi:</span>
+                    <span class="info-value">${calculation.paymentType}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Yaratilgan sana:</span>
+                    <span class="info-value">${calculation.createdDate}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">To'lov muddati:</span>
+                    <span class="info-value">${calculation.dueDate}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Holati:</span>
+                    <span class="info-value">
+                        <span class="status ${calculation.status === 'paid' ? 'paid' : calculation.status === 'pending' ? 'pending' : 'overdue'}">
+                            ${calculation.status === 'paid' ? 'To\'langan' : calculation.status === 'pending' ? 'Kutilmoqda' : 'Kechikkan'}
+                        </span>
+                    </span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">QRC kod:</span>
+                    <span class="info-value">1234 5678 9012 3456</span>
+                </div>
+            `;
+            
+            // Show modal
+            calculationModal.style.display = 'flex';
+            setTimeout(() => {
+                calculationModal.classList.add('active');
+            }, 10);
+        }
+
+        // Function to update pagination info
+        function updatePaginationInfo() {
+            const startIndex = (currentPage - 1) * itemsPerPage + 1;
+            const endIndex = Math.min(currentPage * itemsPerPage, filteredData.length);
+            const totalItems = filteredData.length;
+            
+            paginationInfo.textContent = `Ko'rsatilmoqda: ${startIndex}-${endIndex} / ${totalItems} hisob`;
+        }
+
+        // Function to render pagination buttons
+        function renderPaginationButtons() {
+            const totalPages = Math.ceil(filteredData.length / itemsPerPage);
+            
+            // Clear existing buttons
+            paginationPages.innerHTML = '';
+            
+            // Previous button state
+            prevPageBtn.disabled = currentPage === 1;
+            
+            // Next button state
+            nextPageBtn.disabled = currentPage === totalPages;
+            
+            // Calculate which pages to show
+            let startPage = Math.max(1, currentPage - 2);
+            let endPage = Math.min(totalPages, currentPage + 2);
+            
+            // Adjust if we're near the start or end
+            if (currentPage <= 3) {
+                endPage = Math.min(5, totalPages);
+            }
+            if (currentPage >= totalPages - 2) {
+                startPage = Math.max(1, totalPages - 4);
+            }
+            
+            // Add page number buttons
+            for (let i = startPage; i <= endPage; i++) {
+                const pageBtn = document.createElement('div');
+                pageBtn.className = `page-number ${i === currentPage ? 'active' : ''}`;
+                pageBtn.textContent = i;
+                pageBtn.addEventListener('click', () => {
+                    currentPage = i;
+                    renderTableRows();
+                });
+                paginationPages.appendChild(pageBtn);
+            }
+        }
+
+        // Function to filter data
+        function filterData() {
+            const selectedStatus = statusFilter.value;
+            const selectedDate = dateFilter.value;
+            const trackingNumber = trackingFilter.value.toLowerCase();
+            const selectedSort = sortFilter.value;
+            
+            filteredData = calculationsData.filter(calculation => {
+                const statusMatch = selectedStatus === 'all' || calculation.status === selectedStatus;
+                const trackingMatch = calculation.tracking.toLowerCase().includes(trackingNumber);
+                
+                // Simple date filtering (in a real app, you would parse and compare dates properly)
+                let dateMatch = true;
+                if (selectedDate === 'today') {
+                    dateMatch = calculation.createdDate === '10.11.2023'; // Assuming today is 10.11.2023
+                } else if (selectedDate === 'yesterday') {
+                    dateMatch = calculation.createdDate === '09.11.2023'; // Assuming yesterday is 09.11.2023
+                } else if (selectedDate === 'week') {
+                    // For demo purposes, we'll show calculations from the last 7 days
+                    const weekAgo = new Date('2023-11-03'); // Assuming today is 10.11.2023
+                    const calcDate = new Date(calculation.createdDate.split('.').reverse().join('-'));
+                    dateMatch = calcDate >= weekAgo;
+                } else if (selectedDate === 'month') {
+                    // For demo purposes, we'll show calculations from the last 30 days
+                    const monthAgo = new Date('2023-10-11'); // Assuming today is 10.11.2023
+                    const calcDate = new Date(calculation.createdDate.split('.').reverse().join('-'));
+                    dateMatch = calcDate >= monthAgo;
+                }
+                
+                return statusMatch && dateMatch && trackingMatch;
+            });
+            
+            // Sort data
+            if (selectedSort === 'new') {
+                filteredData.sort((a, b) => new Date(b.createdDate.split('.').reverse().join('-')) - new Date(a.createdDate.split('.').reverse().join('-')));
+            } else if (selectedSort === 'old') {
+                filteredData.sort((a, b) => new Date(a.createdDate.split('.').reverse().join('-')) - new Date(b.createdDate.split('.').reverse().join('-')));
+            } else if (selectedSort === 'amount') {
+                filteredData.sort((a, b) => b.amount - a.amount);
+            } else if (selectedSort === 'due') {
+                filteredData.sort((a, b) => new Date(a.dueDate.split('.').reverse().join('-')) - new Date(b.dueDate.split('.').reverse().join('-')));
+            }
+            
+            // Reset to first page after filtering
+            currentPage = 1;
+            renderTableRows();
+        }
+
+        // Event listeners for pagination buttons
+        prevPageBtn.addEventListener('click', () => {
+            if (currentPage > 1) {
+                currentPage--;
+                renderTableRows();
+            }
+        });
+
+        nextPageBtn.addEventListener('click', () => {
+            const totalPages = Math.ceil(filteredData.length / itemsPerPage);
+            if (currentPage < totalPages) {
+                currentPage++;
+                renderTableRows();
+            }
+        });
+
+        // Event listeners for filters
+        statusFilter.addEventListener('change', filterData);
+        dateFilter.addEventListener('change', filterData);
+        trackingFilter.addEventListener('input', filterData);
+        sortFilter.addEventListener('change', filterData);
+
+        // Event listeners for modal
+        closeModal.addEventListener('click', () => {
+            calculationModal.classList.remove('active');
+            setTimeout(() => {
+                calculationModal.style.display = 'none';
+            }, 300);
+        });
+
+        calculationModal.addEventListener('click', (e) => {
+            if (e.target === calculationModal) {
+                calculationModal.classList.remove('active');
+                setTimeout(() => {
+                    calculationModal.style.display = 'none';
+                }, 300);
+            }
+        });
+
+        // Initialize the table
+        renderTableRows();
+    </script>
+</body>
+</html>

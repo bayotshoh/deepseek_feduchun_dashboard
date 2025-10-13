@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kirish | Logistika Tizimi</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-red: #D32F2F;
+            --dark-red: #B71C1C;
+            --light-red: #EF5350;
+            --pale-red: #FFEBEE;
+            --white: #FFFFFF;
+            --light-gray: #F5F5F5;
+            --gray: #9E9E9E;
+            --dark-gray: #424242;
+            --black: #212121;
+            --border-radius: 12px;
+            --transition: all 0.3s ease;
+            --shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            --shadow-hover: 0 8px 30px rgba(0, 0, 0, 0.12);
+        }
+
+        [data-theme="dark"] {
+            --white: #1E1E1E;
+            --light-gray: #2D2D2D;
+            --gray: #858585;
+            --dark-gray: #B4B4B4;
+            --black: #F5F5F5;
+            --pale-red: #4A2A2A;
+            --shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            --shadow-hover: 0 8px 30px rgba(0, 0, 0, 0.4);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        body {
+            background-color: var(--light-gray);
+            color: var(--black);
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.3s ease;
+            padding: 20px;
+        }
+
+        .auth-container {
+            display: flex;
+            width: 100%;
+            max-width: 1000px;
+            min-height: 600px;
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            box-shadow: var(--shadow-hover);
+        }
+
+        .auth-left {
+            flex: 1;
+            background: linear-gradient(135deg, var(--primary-red) 0%, var(--dark-red) 100%);
+            color: white;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .auth-left::before {
+            content: '';
+            position: absolute;
+            top: -50px;
+            right: -50px;
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .auth-left::after {
+            content: '';
+            position: absolute;
+            bottom: -80px;
+            left: -80px;
+            width: 250px;
+            height: 250px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .auth-logo {
+            display: flex;
+            align-items: center;
+            margin-bottom: 30px;
+            z-index: 1;
+        }
+
+        .auth-logo i {
+            font-size: 32px;
+            margin-right: 15px;
+            background: white;
+            color: var(--primary-red);
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+        }
+
+        .auth-logo h1 {
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .auth-left h2 {
+            font-size: 28px;
+            margin-bottom: 20px;
+            z-index: 1;
+        }
+
+        .auth-left p {
+            margin-bottom: 30px;
+            opacity: 0.9;
+            z-index: 1;
+            max-width: 400px;
+        }
+
+        .auth-features {
+            list-style: none;
+            z-index: 1;
+        }
+
+        .auth-features li {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .auth-features i {
+            margin-right: 10px;
+            background: rgba(255, 255, 255, 0.2);
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+        }
+
+        .auth-right {
+            flex: 1;
+            background-color: var(--white);
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .auth-form-container {
+            width: 100%;
+            max-width: 400px;
+            margin: 0 auto;
+        }
+
+        .auth-tabs {
+            display: flex;
+            margin-bottom: 30px;
+            border-bottom: 1px solid var(--light-gray);
+        }
+
+        .auth-tab {
+            padding: 15px 20px;
+            cursor: pointer;
+            font-weight: 500;
+            color: var(--gray);
+            transition: var(--transition);
+            position: relative;
+        }
+
+        .auth-tab.active {
+            color: var(--primary-red);
+        }
+
+        .auth-tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background-color: var(--primary-red);
+            border-radius: 3px 3px 0 0;
+        }
+
+        .auth-form {
+            display: none;
+        }
+
+        .auth-form.active {
+            display: block;
+        }
+
+        .form-title {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .form-subtitle {
+            color: var(--gray);
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 15px;
+            border: 1px solid var(--light-gray);
+            border-radius: var(--border-radius);
+            background-color: var(--white);
+            color: var(--black);
+            font-size: 16px;
+            transition: var(--transition);
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary-red);
+            box-shadow: 0 0 0 2px var(--pale-red);
+        }
+
+        .phone-input-container {
+            display: flex;
+            align-items: center;
+        }
+
+        .phone-prefix {
+            padding: 15px;
+            background-color: var(--light-gray);
+            border: 1px solid var(--light-gray);
+            border-right: none;
+            border-radius: var(--border-radius) 0 0 var(--border-radius);
+            font-weight: 500;
+        }
+
+        .phone-input {
+            border-radius: 0 var(--border-radius) var(--border-radius) 0;
+            flex: 1;
+        }
+
+        .password-toggle {
+            position: relative;
+        }
+
+        .password-toggle input {
+            padding-right: 50px;
+        }
+
+        .toggle-password {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--gray);
+            cursor: pointer;
+        }
+
+        .form-options {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            font-size: 14px;
+        }
+
+        .remember-me {
+            display: flex;
+            align-items: center;
+        }
+
+        .remember-me input {
+            margin-right: 8px;
+        }
+
+        .forgot-password {
+            color: var(--primary-red);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: var(--border-radius);
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-red) 0%, var(--dark-red) 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, var(--dark-red) 0%, #9A0007 100%);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .auth-divider {
+            display: flex;
+            align-items: center;
+            margin: 25px 0;
+            color: var(--gray);
+        }
+
+        .auth-divider::before,
+        .auth-divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background-color: var(--light-gray);
+        }
+
+        .auth-divider span {
+            padding: 0 15px;
+            font-size: 14px;
+        }
+
+        .social-login {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .btn-social {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px;
+            border: 1px solid var(--light-gray);
+            border-radius: var(--border-radius);
+            background-color: var(--white);
+            color: var(--black);
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .btn-social:hover {
+            background-color: var(--light-gray);
+        }
+
+        .btn-social i {
+            margin-right: 8px;
+            font-size: 18px;
+        }
+
+        .btn-google i {
+            color: #DB4437;
+        }
+
+        .btn-facebook i {
+            color: #4267B2;
+        }
+
+        .auth-footer {
+            text-align: center;
+            margin-top: 30px;
+            font-size: 14px;
+            color: var(--gray);
+        }
+
+        .auth-footer a {
+            color: var(--primary-red);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .theme-toggle {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: none;
+            border: none;
+            color: var(--black);
+            font-size: 1.2rem;
+            cursor: pointer;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: var(--transition);
+            background-color: var(--white);
+            box-shadow: var(--shadow);
+        }
+
+        .theme-toggle:hover {
+            background-color: var(--light-gray);
+        }
+
+        /* Responsive styles */
+        @media (max-width: 900px) {
+            .auth-container {
+                flex-direction: column;
+                max-width: 500px;
+            }
+            
+            .auth-left {
+                padding: 30px;
+                text-align: center;
+            }
+            
+            .auth-logo {
+                justify-content: center;
+            }
+            
+            .auth-features {
+                text-align: left;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .auth-left, .auth-right {
+                padding: 25px;
+            }
+            
+            .social-login {
+                grid-template-columns: 1fr;
+            }
+            
+            .form-options {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .forgot-password {
+                margin-top: 10px;
+            }
+            
+            .phone-prefix {
+                padding: 15px 10px;
+                font-size: 14px;
+            }
+        }
+
+        /* Animation */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .auth-form.active {
+            animation: fadeIn 0.5s ease;
+        }
+    </style>
+</head>
+<body>
+    <button class="theme-toggle" id="themeToggle">
+        <i class="fas fa-moon"></i>
+    </button>
+
+    <div class="auth-container">
+        <div class="auth-left">
+            <div class="auth-logo">
+                <i class="fas fa-truck"></i>
+                <h1>Logistika</h1>
+            </div>
+            <h2>Yuk tashishni avtomatlashtirilgan boshqaruvi</h2>
+            <p>Logistika tizimiga xush kelibsiz. Yuklaringizni samarali boshqarish va harakatini kuzatish uchun a'zo bo'ling.</p>
+            <ul class="auth-features">
+                <li><i class="fas fa-check"></i> Yuklarning real vaqtda kuzatilishi</li>
+                <li><i class="fas fa-check"></i> Avtomatlashtirilgan marshrutlash</li>
+                <li><i class="fas fa-check"></i> Batafsil hisobotlar va statistikalar</li>
+                <li><i class="fas fa-check"></i> Mobil qurilmalar uchun moslashuvchan interfeys</li>
+            </ul>
+        </div>
+        
+        <div class="auth-right">
+            <div class="auth-form-container">
+                <div class="auth-tabs">
+                    <div class="auth-tab active" data-tab="login">Kirish</div>
+                    <div class="auth-tab" data-tab="register">Ro'yxatdan o'tish</div>
+                </div>
+                
+                <form class="auth-form active" id="loginForm">
+                    <h2 class="form-title">Hisobingizga kiring</h2>
+                    <p class="form-subtitle">Logistika tizimiga kirish uchun ma'lumotlaringizni kiriting</p>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="loginPhone">Telefon raqam</label>
+                        <div class="phone-input-container">
+                            <div class="phone-prefix">+998</div>
+                            <input type="tel" class="form-input phone-input" id="loginPhone" placeholder="90 123 45 67" required pattern="[0-9]{2} [0-9]{3} [0-9]{2} [0-9]{2}" title="Telefon raqam formati: 90 123 45 67">
+                        </div>
+                        <small style="display: block; margin-top: 5px; color: var(--gray);">Format: 90 123 45 67</small>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="loginPassword">Parol</label>
+                        <div class="password-toggle">
+                            <input type="password" class="form-input" id="loginPassword" placeholder="Parolingiz" required>
+                            <span class="toggle-password" id="toggleLoginPassword">
+                                <i class="far fa-eye"></i>
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <div class="form-options">
+                        <label class="remember-me">
+                            <input type="checkbox" id="rememberMe">
+                            <span>Eslab qolish</span>
+                        </label>
+                        <a href="#" class="forgot-password">Parolni unutdingizmi?</a>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary">Tizimga kirish</button>
+                    
+                    <div class="auth-divider">
+                        <span>yoki</span>
+                    </div>
+                    
+                    <div class="social-login">
+                        <button type="button" class="btn-social btn-google">
+                            <i class="fab fa-google"></i>
+                            <span>Google</span>
+                        </button>
+                        <button type="button" class="btn-social btn-facebook">
+                            <i class="fab fa-facebook-f"></i>
+                            <span>Facebook</span>
+                        </button>
+                    </div>
+                    
+                    <div class="auth-footer">
+                        Hisobingiz yo'qmi? <a href="#" id="goToRegister">Ro'yxatdan o'tish</a>
+                    </div>
+                </form>
+                
+                <form class="auth-form" id="registerForm">
+                    <h2 class="form-title">Yangi hisob yarating</h2>
+                    <p class="form-subtitle">Logistika tizimidan foydalanish uchun ro'yxatdan o'ting</p>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="registerName">Ism Familiya</label>
+                        <input type="text" class="form-input" id="registerName" placeholder="Ism va familiyangiz" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="registerPhone">Telefon raqam</label>
+                        <div class="phone-input-container">
+                            <div class="phone-prefix">+998</div>
+                            <input type="tel" class="form-input phone-input" id="registerPhone" placeholder="90 123 45 67" required pattern="[0-9]{2} [0-9]{3} [0-9]{2} [0-9]{2}" title="Telefon raqam formati: 90 123 45 67">
+                        </div>
+                        <small style="display: block; margin-top: 5px; color: var(--gray);">Format: 90 123 45 67</small>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="registerPassword">Parol</label>
+                        <div class="password-toggle">
+                            <input type="password" class="form-input" id="registerPassword" placeholder="Kamida 8 ta belgi" required minlength="8">
+                            <span class="toggle-password" id="toggleRegisterPassword">
+                                <i class="far fa-eye"></i>
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="registerConfirmPassword">Parolni tasdiqlash</label>
+                        <div class="password-toggle">
+                            <input type="password" class="form-input" id="registerConfirmPassword" placeholder="Parolni takrorlang" required>
+                            <span class="toggle-password" id="toggleRegisterConfirmPassword">
+                                <i class="far fa-eye"></i>
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="remember-me">
+                            <input type="checkbox" id="termsAgree" required>
+                            <span><a href="#">Foydalanish shartlari</a> va <a href="#">Maxfiylik siyosati</a> bilan tanishdim va roziman</span>
+                        </label>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary">Hisob yaratish</button>
+                    
+                    <div class="auth-divider">
+                        <span>yoki</span>
+                    </div>
+                    
+                    <div class="social-login">
+                        <button type="button" class="btn-social btn-google">
+                            <i class="fab fa-google"></i>
+                            <span>Google</span>
+                        </button>
+                        <button type="button" class="btn-social btn-facebook">
+                            <i class="fab fa-facebook-f"></i>
+                            <span>Facebook</span>
+                        </button>
+                    </div>
+                    
+                    <div class="auth-footer">
+                        Allaqachon hisobingiz bormi? <a href="#" id="goToLogin">Kirish</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Theme toggle
+        const themeToggle = document.getElementById('themeToggle');
+        const themeIcon = themeToggle.querySelector('i');
+        
+        themeToggle.addEventListener('click', function() {
+            if (document.body.getAttribute('data-theme') === 'dark') {
+                document.body.removeAttribute('data-theme');
+                themeIcon.classList.remove('fa-sun');
+                themeIcon.classList.add('fa-moon');
+                localStorage.setItem('theme', 'light');
+            } else {
+                document.body.setAttribute('data-theme', 'dark');
+                themeIcon.classList.remove('fa-moon');
+                themeIcon.classList.add('fa-sun');
+                localStorage.setItem('theme', 'dark');
+            }
+        });
+
+        // Check for saved theme preference
+        if (localStorage.getItem('theme') === 'dark') {
+            document.body.setAttribute('data-theme', 'dark');
+            themeIcon.classList.remove('fa-moon');
+            themeIcon.classList.add('fa-sun');
+        }
+
+        // Tab switching
+        const tabs = document.querySelectorAll('.auth-tab');
+        const forms = document.querySelectorAll('.auth-form');
+        
+        tabs.forEach(tab => {
+            tab.addEventListener('click', function() {
+                const tabId = this.getAttribute('data-tab');
+                
+                // Update active tab
+                tabs.forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+                
+                // Show corresponding form
+                forms.forEach(form => {
+                    form.classList.remove('active');
+                    if (form.id === `${tabId}Form`) {
+                        form.classList.add('active');
+                    }
+                });
+            });
+        });
+
+        // Navigate between forms
+        document.getElementById('goToRegister').addEventListener('click', function(e) {
+            e.preventDefault();
+            document.querySelector('[data-tab="register"]').click();
+        });
+        
+        document.getElementById('goToLogin').addEventListener('click', function(e) {
+            e.preventDefault();
+            document.querySelector('[data-tab="login"]').click();
+        });
+
+        // Password visibility toggle
+        const togglePassword = (toggleId, inputId) => {
+            const toggle = document.getElementById(toggleId);
+            const input = document.getElementById(inputId);
+            const icon = toggle.querySelector('i');
+            
+            toggle.addEventListener('click', function() {
+                if (input.type === 'password') {
+                    input.type = 'text';
+                    icon.classList.remove('fa-eye');
+                    icon.classList.add('fa-eye-slash');
+                } else {
+                    input.type = 'password';
+                    icon.classList.remove('fa-eye-slash');
+                    icon.classList.add('fa-eye');
+                }
+            });
+        };
+        
+        togglePassword('toggleLoginPassword', 'loginPassword');
+        togglePassword('toggleRegisterPassword', 'registerPassword');
+        togglePassword('toggleRegisterConfirmPassword', 'registerConfirmPassword');
+
+        // Phone number formatting
+        const formatPhoneNumber = (input) => {
+            // Remove all non-digit characters
+            let numbers = input.value.replace(/\D/g, '');
+            
+            // Format the number as "XX XXX XX XX"
+            if (numbers.length > 0) {
+                let formatted = numbers.substring(0, 2);
+                if (numbers.length > 2) {
+                    formatted += ' ' + numbers.substring(2, 5);
+                }
+                if (numbers.length > 5) {
+                    formatted += ' ' + numbers.substring(5, 7);
+                }
+                if (numbers.length > 7) {
+                    formatted += ' ' + numbers.substring(7, 9);
+                }
+                input.value = formatted;
+            }
+        };
+
+        // Apply phone number formatting
+        document.getElementById('loginPhone').addEventListener('input', function() {
+            formatPhoneNumber(this);
+        });
+
+        document.getElementById('registerPhone').addEventListener('input', function() {
+            formatPhoneNumber(this);
+        });
+
+        // Form submission
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Validate phone number format
+            const phoneInput = document.getElementById('loginPhone');
+            const phonePattern = /^\d{2} \d{3} \d{2} \d{2}$/;
+            
+            if (!phonePattern.test(phoneInput.value)) {
+                alert('Iltimos, telefon raqamini to‘g‘ri formatda kiriting: 90 123 45 67');
+                phoneInput.focus();
+                return;
+            }
+            
+            // Here you would normally handle login logic
+            alert('Kirish muvaffaqiyatli! Bosh sahifaga yoʻnaltirilmoqdasiz...');
+            // window.location.href = 'dashboard.html';
+        });
+        
+        document.getElementById('registerForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Validate phone number format
+            const phoneInput = document.getElementById('registerPhone');
+            const phonePattern = /^\d{2} \d{3} \d{2} \d{2}$/;
+            
+            if (!phonePattern.test(phoneInput.value)) {
+                alert('Iltimos, telefon raqamini to‘g‘ri formatda kiriting: 90 123 45 67');
+                phoneInput.focus();
+                return;
+            }
+            
+            // Here you would normally handle registration logic
+            const password = document.getElementById('registerPassword').value;
+            const confirmPassword = document.getElementById('registerConfirmPassword').value;
+            
+            if (password !== confirmPassword) {
+                alert('Parollar mos kelmadi!');
+                return;
+            }
+            
+            alert('Roʻyxatdan oʻtish muvaffaqiyatli! Tizimga kirishingiz mumkin.');
+            document.querySelector('[data-tab="login"]').click();
+        });
+    </script>
+</body>
+</html>
